@@ -27,9 +27,14 @@ Called when a fan sends proof for a mission.
   "text": "Îmi place cum intră refrenul după strofa a doua",
   "imageDataUrl": "data:image/jpeg;base64,...",
   "link": "https://www.tiktok.com/@user/video/123",
-  "code": "GR-2026-DEMO"
+  "code": "GR-2026-DEMO",
+  "mission": { "title": "Tell us how Midnight Rain feels", "description": "...", "artist": "NOVA", "xp": 30, "coins": 10, "multiplier": 2 }
 }
 ```
+
+`mission` carries what the mission asks for, so the AI can judge relevance and the server can compute points, while missions still live in the frontend mock. Once missions are in Supabase, the server should read them from the `missions` table instead.
+
+**Implemented** on branch `feature/ai-validation`, file `backend/app/validation.py` (OpenAI JSON mode + vision, perceptual hash for reused screenshots, local rules when `OPENAI_API_KEY` is empty). `GET /api/ai-status` returns `{ ai, model }`. The response also carries `submissionId` and `aiUsed`.
 
 `missionType` is one of `comment`, `repost`, `sound`, `ticket`, `photo`, `follow`.
 Fields that don't apply are left out: `text` for `comment`, `code` for `ticket`, `imageDataUrl` (+ optional `link`) for the rest.

@@ -3,6 +3,7 @@
 // With it set (e.g. http://localhost:8000) the calls go to the FastAPI backend: see API_CONTRACT.md.
 
 import type { Artist, Mission, ValidationResult } from "./types";
+import { artistById } from "./mock";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 export const USE_MOCK = API_URL === "";
@@ -42,6 +43,15 @@ export async function validateSubmission(input: ValidateInput): Promise<Validati
         userId, text, imageDataUrl, link, code,
         missionId: mission.id,
         missionType: mission.type,
+        // What the mission asks for, so the AI can judge relevance (missions still live in mock.ts).
+        mission: {
+          title: mission.title.en,
+          description: mission.description.en,
+          artist: artistById(mission.artistId)?.name ?? "",
+          xp: mission.xp,
+          coins: mission.coins,
+          multiplier: mission.multiplier,
+        },
       });
     } catch (e) {
       console.warn("POST /api/validate unavailable, using demo rules:", e);
