@@ -9,7 +9,6 @@ import type { OfficialEvent } from "./official";
 import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
-export type GameId = "lyric" | "emoji" | "puzzle";
 
 type State = {
   lang: Lang;
@@ -19,7 +18,7 @@ type State = {
   coins: number;
   demoDay: number | null; // 1..7 override for the demo, null = real weekday
   guess: Guess | null;
-  gamesPlayed: Partial<Record<GameId, string>>; // date played
+  gamesPlayed: Record<string, string>; // "<game>-<week>" -> date played
   submissions: Submission[];
   purchases: string[];
   wins: number; // wins this year, 0..2
@@ -130,8 +129,9 @@ function useStoreValue() {
   );
   const level = Math.floor(state.xp / 1000) + 1;
 
-  const playedToday = (g: GameId) => state.gamesPlayed[g] === today();
-  const markPlayed = (g: GameId, xp: number) => {
+  /** g = "<game kind>-<week index>", so the demo week switcher can replay a weekday. */
+  const playedToday = (g: string) => state.gamesPlayed[g] === today();
+  const markPlayed = (g: string, xp: number) => {
     patch((s) => ({ gamesPlayed: { ...s.gamesPlayed, [g]: today() } }));
     give(xp, Math.round(xp / 4));
   };

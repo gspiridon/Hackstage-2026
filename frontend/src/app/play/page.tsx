@@ -1,20 +1,63 @@
 "use client";
 
 import { useState } from "react";
-import { useStore, type GameId } from "@/lib/store";
-import { EMOJI_ROUNDS, GAME_XP, LYRIC_ROUNDS, artistById } from "@/lib/mock";
+import { useStore } from "@/lib/store";
+import { GAME_INFO, SCHEDULE, WEEKDAYS, dailyGame, weekIndex, weekLabel, type Round } from "@/lib/games";
 import { Reveal } from "@/components/motion";
-import type { DictKey } from "@/lib/i18n";
 import { burst } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
 
-const GAMES: { id: GameId; key: DictKey }[] = [
-  { id: "lyric", key: "game_lyric" },
-  { id: "emoji", key: "game_emoji" },
-  { id: "puzzle", key: "game_puzzle" },
-];
-
-type Round = { prompt: React.ReactNode; options: string[]; answer: number };
+function Prompt({ r }: { r: Round }) {
+  const s = useStore();
+  if (r.type === "photo") {
+    return (
+      <div>
+        <div role="img" aria-label={s.t("who_is_it")} className="relative aspect-square w-full max-w-[320px] overflow-hidden border border-line bg-ink-2">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url(${r.imageUrl})`,
+              // Scaled up so the blur does not fade out at the edges.
+              transform: r.blur ? "scale(1.15)" : undefined,
+              filter: r.blur ? "blur(9px) grayscale(1) brightness(1.25) contrast(1.1)" : undefined,
+            }}
+          />
+        </div>
+        {r.blur && <p className="label mt-3 max-w-[320px] text-dim">{s.t("childhood_demo")}</p>}
+        <p className="display mt-4 text-4xl">{s.t("who_is_it")}</p>
+      </div>
+    );
+  }
+  if (r.type === "albums") {
+    return (
+      <ul className="grid gap-px bg-line sm:grid-cols-3">
+        {r.albums.map((a) => (
+          <li key={a.title} className="bg-ink p-4">
+            <p className="display text-3xl">{a.title}</p>
+            <p className="label mt-1 text-dim">{a.year}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <>
+      {r.artist && <p className="label text-magenta">{r.artist}</p>}
+      {r.clues ? (
+        <dl className="grid gap-px bg-line sm:grid-cols-2">
+          {r.clues.map((c) => (
+            <div key={c.label.en} className="bg-ink p-4">
+              <dt className="label text-dim">{s.p(c.label)}</dt>
+              <dd className="display mt-1 text-2xl">{typeof c.value === "string" ? c.value : s.p(c.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="display mt-2 text-5xl md:text-7xl">{r.big}</p>
+      )}
+    </>
+  );
+}
 
 function Quiz({ rounds, onFinish }: { rounds: Round[]; onFinish: (correct: number) => void }) {
   const s = useStore();
@@ -38,7 +81,9 @@ function Quiz({ rounds, onFinish }: { rounds: Round[]; onFinish: (correct: numbe
   return (
     <div>
       <p className="label text-dim">{i + 1} / {rounds.length} · {s.t("score")} {correct}</p>
-      <div className="my-6">{r.prompt}</div>
+      <div className="my-6">
+        <Prompt r={r} />
+      </div>
       <div className="grid gap-px bg-line sm:grid-cols-2">
         {r.options.map((o, k) => {
           const state = picked === null ? "" : k === r.answer ? "bg-magenta text-ink" : k === picked ? "bg-alert text-ink" : "opacity-40";
@@ -56,7 +101,7 @@ function Quiz({ rounds, onFinish }: { rounds: Round[]; onFinish: (correct: numbe
   );
 }
 
-function Puzzle({ onFinish }: { onFinish: () => void }) {
+function Puzzle({ image, onSolved }: { image: string; onSolved: () => void }) {
   const s = useStore();
   const [tiles, setTiles] = useState(() => {
     const t = [...Array(9).keys()];
@@ -87,52 +132,59 @@ function Puzzle({ onFinish }: { onFinish: () => void }) {
             key={pos}
             onClick={() => tap(pos)}
             aria-label={`Tile ${pos + 1}`}
-            className={`aspect-square bg-no-repeat transition-transform ${sel === pos ? "scale-95 outline outline-2 outline-magenta" : ""}`}
-            style={{
-              backgroundImage: "url(/puzzle-poster.svg)",
-              backgroundSize: "300% 300%",
-              backgroundPosition: `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`,
-            }}
-          />
+            className={`relative aspect-square overflow-hidden bg-ink-2 transition-transform ${sel === pos ? "scale-95 outline outline-2 outline-magenta" : ""}`}
+          >
+            {/* The whole photo at 3x the tile, cropped to a centred square, shifted to this tile's piece. */}
+            <span
+              className="pointer-events-none absolute bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${image})`,
+                width: "300%",
+                height: "300%",
+                left: `${-(v % 3) * 100}%`,
+                top: `${-Math.floor(v / 3) * 100}%`,
+              }}
+            />
+          </button>
         ))}
       </div>
       <div>
         <p className="label text-dim">{moves} {s.t("moves")}</p>
         <p className="mt-3 text-dim">{solved ? s.t("puzzle_done") : s.t("puzzle_help")}</p>
-        {solved && <button onClick={onFinish} className="btn btn-hot mt-6">{s.t("finish")} · +{GAME_XP.puzzle} XP</button>}
+        {solved && <button onClick={onSolved} className="btn btn-hot mt-6">{s.t("who_is_it")} →</button>}
       </div>
     </div>
   );
 }
 
+const short = (d: string) => d.slice(0, 2);
+
 export default function Play() {
   const s = useStore();
-  const [open, setOpen] = useState<GameId | null>(null);
-  const [result, setResult] = useState<{ game: GameId; xp: number } | null>(null);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [puzzleDone, setPuzzleDone] = useState(false);
+  const [result, setResult] = useState<{ xp: number } | null>(null);
 
-  const finish = (game: GameId, ratio: number) => {
-    const xp = Math.round(GAME_XP[game] * ratio);
-    s.markPlayed(game, xp);
+  // Dates only after hydration, so the prerendered page and the browser agree.
+  if (!s.ready) return null;
+
+  const day = s.day;
+  const week = weekIndex() + weekOffset;
+  const game = dailyGame(day, week);
+  const info = GAME_INFO[game.kind];
+  const key = `${game.kind}-${week}`;
+  const played = s.playedToday(key);
+
+  const reset = () => { setOpen(false); setPuzzleDone(false); setResult(null); };
+
+  const finish = (ratio: number) => {
+    const xp = Math.round(info.xp * ratio);
+    s.markPlayed(key, xp);
     if (xp > 0) { sfx.success(); burst(undefined, window.innerHeight * 0.4, 50); }
-    setResult({ game, xp });
-    setOpen(null);
+    setResult({ xp });
+    setOpen(false);
   };
-
-  const lyricRounds: Round[] = LYRIC_ROUNDS.map((r) => ({
-    prompt: (
-      <>
-        <p className="label text-magenta">{artistById(r.artistId)?.name}</p>
-        <p className="display mt-2 text-4xl md:text-6xl">“{s.p(r.line)}”</p>
-      </>
-    ),
-    options: r.options,
-    answer: r.answer,
-  }));
-  const emojiRounds: Round[] = EMOJI_ROUNDS.map((r) => ({
-    prompt: <p className="text-7xl md:text-8xl" aria-label="emoji hint">{r.emojis}</p>,
-    options: r.options,
-    answer: r.answer,
-  }));
 
   return (
     <div>
@@ -141,38 +193,64 @@ export default function Play() {
         <p data-reveal className="label mt-3 text-dim">{s.t("play_sub")}</p>
       </Reveal>
 
-      {result && (
-        <p className="mb-6 border border-magenta p-4 text-magenta">
-          {s.t(GAMES.find((g) => g.id === result.game)!.key)} · +{result.xp} XP · +{Math.round(result.xp / 4)} FC
-        </p>
-      )}
+      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="label mr-2 text-dim">{s.t("demo_day")}</span>
+          {WEEKDAYS.map((d, i) => (
+            <button
+              key={d.en}
+              onClick={() => { s.patch({ demoDay: i + 1 }); reset(); }}
+              className={`label border px-2 py-1 ${day === i + 1 ? "border-magenta text-magenta" : "border-line text-dim hover:text-paper"}`}
+            >
+              {short(s.p(d))}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="label mr-2 text-dim">{s.t("demo_week")}</span>
+          <button onClick={() => { setWeekOffset(weekOffset - 1); reset(); }} className="label border border-line px-2 py-1 text-dim hover:text-paper" aria-label="Previous week">←</button>
+          <span className="label border border-magenta px-2 py-1 text-magenta">{s.t("week")} {weekLabel(week)}</span>
+          <button onClick={() => { setWeekOffset(weekOffset + 1); reset(); }} className="label border border-line px-2 py-1 text-dim hover:text-paper" aria-label="Next week">→</button>
+        </div>
+      </div>
 
-      <ul className="border-t border-line">
-        {GAMES.map((g, i) => {
-          const played = s.ready && s.playedToday(g.id);
-          const isOpen = open === g.id;
+      <section className="border border-magenta p-5 md:p-8">
+        <p className="label text-magenta">{s.t("today_game")} · {s.p(WEEKDAYS[day - 1])}</p>
+        <h2 className="display mt-2 text-5xl md:text-7xl">{s.p(info.name)}</h2>
+        <p className="mt-3 text-dim">{s.p(info.how)}</p>
+
+        {result && <p className="mt-6 border border-magenta p-4 text-magenta">+{result.xp} XP · +{Math.round(result.xp / 4)} FC</p>}
+
+        {!open && (
+          played
+            ? <p className="label mt-6 text-dim">{s.t("played_today")}</p>
+            : <button onClick={() => { setOpen(true); setResult(null); }} className="btn btn-hot mt-6">{s.t("start")} · +{info.xp} XP</button>
+        )}
+
+        {open && (
+          <div className="mt-8" key={key}>
+            {game.kind === "puzzle" && !puzzleDone
+              ? <Puzzle image={game.puzzleImage!} onSolved={() => setPuzzleDone(true)} />
+              : <Quiz rounds={game.rounds} onFinish={(c) => finish(c / game.rounds.length)} />}
+          </div>
+        )}
+      </section>
+
+      <h3 className="label mt-10 mb-3 text-dim">{s.t("week_schedule")}</h3>
+      <ol className="border-t border-line">
+        {SCHEDULE.map((k, i) => {
+          const isToday = i + 1 === day;
+          const done = s.playedToday(`${k}-${week}`);
           return (
-            <li key={g.id} className="border-b border-line">
-              <button
-                disabled={played}
-                onClick={() => { setOpen(isOpen ? null : g.id); setResult(null); }}
-                className="group grid w-full grid-cols-[3rem_1fr_auto] items-center gap-3 py-6 text-left disabled:cursor-default"
-              >
-                <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
-                <span className={`display text-4xl md:text-6xl ${played ? "text-dim" : "neon-hover"}`}>{s.t(g.key)}</span>
-                <span className="label text-dim">{played ? s.t("played_today") : `+${GAME_XP[g.id]} XP`}</span>
-              </button>
-              {isOpen && (
-                <div className="pb-8 md:pl-[3.75rem]">
-                  {g.id === "lyric" && <Quiz rounds={lyricRounds} onFinish={(c) => finish("lyric", c / lyricRounds.length)} />}
-                  {g.id === "emoji" && <Quiz rounds={emojiRounds} onFinish={(c) => finish("emoji", c / emojiRounds.length)} />}
-                  {g.id === "puzzle" && <Puzzle onFinish={() => finish("puzzle", 1)} />}
-                </div>
-              )}
+            <li key={k} className={`grid grid-cols-[5.5rem_1fr_auto] md:grid-cols-[8rem_1fr_auto] items-center gap-3 border-b border-line py-3 ${isToday ? "text-paper" : "text-dim"}`}>
+              <span className={`label ${isToday ? "text-magenta" : ""}`}>{s.p(WEEKDAYS[i])}</span>
+              <span className={isToday ? "display text-2xl" : ""}>{s.p(GAME_INFO[k].name)}</span>
+              <span className="label">{done ? "✓" : isToday ? `+${GAME_INFO[k].xp} XP` : i + 1 > day ? <span aria-label={s.t("locked_until")}>🔒</span> : "—"}</span>
             </li>
           );
         })}
-      </ul>
+      </ol>
+      <p className="label mt-6 text-dim">{s.t("games_source")}</p>
     </div>
   );
 }

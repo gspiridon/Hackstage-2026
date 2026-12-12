@@ -38,10 +38,14 @@ const dict = {
 
   // Play
   play_title: { ro: "Joacă și câștigă XP", en: "Play and earn XP" },
-  play_sub: { ro: "Fiecare joc se poate juca o dată pe zi.", en: "Each game can be played once a day." },
-  game_lyric: { ro: "Continuă versul", en: "Finish the line" },
-  game_emoji: { ro: "Ghicește piesa după emoji", en: "Guess the song from emoji" },
-  game_puzzle: { ro: "Puzzle cu artistul", en: "Artist puzzle" },
+  play_sub: { ro: "Un joc pe zi. Fiecare zi are jocul ei, cu piese și artiști noi în fiecare săptămână.", en: "One game a day. Each weekday has its own game, with new songs and artists every week." },
+  today_game: { ro: "Jocul de azi", en: "Today's game" },
+  week_schedule: { ro: "Programul săptămânii", en: "This week's schedule" },
+  demo_week: { ro: "Săptămână demo", en: "Demo week" },
+  who_is_it: { ro: "Cine e?", en: "Who is it?" },
+  childhood_demo: { ro: "Demo: poza oficială, blurată. În aplicație, Global Records încarcă poze din copilărie, cu acordul artiștilor.", en: "Demo: the official photo, blurred. In the app, Global Records uploads childhood photos, with the artists' consent." },
+  games_source: { ro: "Titluri, albume și ani: discografiile publice ale artiștilor Global Records.", en: "Titles, albums and years: the public discographies of Global Records artists." },
+  locked_until: { ro: "se deblochează", en: "unlocks" },
   played_today: { ro: "Jucat azi. Revino mâine.", en: "Played today. Come back tomorrow." },
   start: { ro: "Începe", en: "Start" },
   next: { ro: "Următoarea", en: "Next" },

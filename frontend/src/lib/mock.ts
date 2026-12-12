@@ -1,5 +1,5 @@
 // Demo data. Global Records artist names are used as the hackathon rules allow (art. 9).
-// Fans, comments, rising stars marked "demo", song titles and lyric lines are fictional:
+// Fans, comments, rising stars marked "demo" and their song titles are fictional:
 // replace them with official material provided by the organiser.
 
 import type {
@@ -227,21 +227,3 @@ export const REWARDS_WIN2: RewardOption[] = [
     description: { ro: "Alegi un artist și petreci timp în studio cât înregistrează.", en: "Pick an artist and spend time in the studio while they record." } },
 ];
 
-// ---------- Mini-games (fictional demo content) ----------
-
-export const LYRIC_ROUNDS = [
-  { artistId: "nova", line: { ro: "Ploaia cade peste oraș, iar eu...", en: "The rain falls on the city, and I..." },
-    options: ["...dansez fără umbrelă", "...număr stelele", "...aștept tramvaiul", "...sun pe nimeni"], answer: 0 },
-  { artistId: "luca-vant", line: { ro: "Pe linia 41, între două stații...", en: "On line 41, between two stops..." },
-    options: ["...ți-am scris un refren", "...am pierdut cheile", "...am uitat de mine", "...plouă cu neon"], answer: 0 },
-  { artistId: "mira-k", line: { ro: "Luminile din bloc se aprind pe rând...", en: "The block lights turn on one by one..." },
-    options: ["...ca un beat în piept", "...ca o vară lungă", "...ca o mare liniștită", "...ca un tren de noapte"], answer: 0 },
-];
-
-export const EMOJI_ROUNDS = [
-  { emojis: "🌧️🌃🎹", options: ["Midnight Rain", "Neon Bloc", "Low Light", "Tramvaiul 41"], answer: 0 },
-  { emojis: "🏢💡💜", options: ["Low Light", "Neon Bloc", "Midnight Rain", "Tramvaiul 41"], answer: 1 },
-  { emojis: "🚋🎸🌆", options: ["Neon Bloc", "Low Light", "Tramvaiul 41", "Midnight Rain"], answer: 2 },
-];
-
-export const GAME_XP = { lyric: 20, emoji: 20, puzzle: 30 } as const;
