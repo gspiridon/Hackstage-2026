@@ -44,9 +44,13 @@ Fonturi Google: Anton, Space Grotesk, Space Mono.
 
 ## Date și materiale
 
-- Numele artiștilor Global Records sunt folosite conform art. 9 din regulamentul HACKSTAGE 2026.
+- Numele artiștilor din portofoliul Global Records (lista de pe globalrecords.com/our-artists) sunt
+  folosite conform art. 9.1 din regulamentul HACKSTAGE 2026: materialele de pe canalele oficiale ale
+  artiștilor Global Records pot fi folosite doar pentru eveniment și nu după (art. 8.4).
+- Poze de artiști: doar de pe canalele oficiale ale artiștilor Global Records sau date de organizator
+  (în `imageUrl`, în baza de date ori în `src/lib/mock.ts`). Nu folosim nume sau poze ale altor artiști.
 - Fanii, comentariile, clasamentul, artiștii „Rising Stars”, titlurile pieselor demo și versurile
-  din mini-jocuri sunt fictive (art. 9.5). Pozele oficiale se pun în `imageUrl` în `src/lib/mock.ts`.
+  din mini-jocuri sunt fictive (art. 9.5). Orice conținut generat cu AI se marchează ca atare (art. 9.2).
 
 ## Utilizarea AI (art. 5.2)
 
