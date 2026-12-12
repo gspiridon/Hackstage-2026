@@ -7,7 +7,9 @@ POST /api/activity/check checks a post found on an official artist account (comm
                         video with the sound) that matched one of the fan's linked public profiles.
 
 Decision rules (same as frontend/API_CONTRACT.md):
-- comment: the LLM checks relevant / specific / spam / offensive, the server checks duplicates.
+- comment: the LLM checks relevant / positive / spam / offensive, the server checks duplicates.
+  ("specific" in Checks now means "positive": the mission is to promote the song, so simple praise counts
+  and negative comments don't.)
   All good -> approved. Spam, offensive or duplicate -> rejected. Too vague -> rejected with a hint.
   LLM error -> pending (manual review).
 - ticket: code valid and unused -> approved, otherwise rejected.
@@ -111,6 +113,8 @@ SOCIAL_DOMAINS = ("tiktok.com", "instagram.com", "youtube.com", "youtu.be", "fac
 
 SPAM = re.compile(r"(follow\s*(me|back)|f4f|link in bio|http|www\.|giveaway|abonează-te|sub4sub)", re.I)
 OFFENSIVE = re.compile(r"\b(idiot|idioat|prost|proasta|proastă|stupid|jeg|hate)\b", re.I)
+# Fallback without AI: obvious dislike (the AI handles the subtle cases).
+NEGATIVE = re.compile(r"\b(nu[- ]?mi place|nu imi place|nu-mi plac|urât|urat|plictisitoar|nasol|slab[aă]?|groaznic|horrible|boring|hate|don't like|dont like|bad)\b", re.I)
 
 
 # ---------- helpers ----------
@@ -198,14 +202,18 @@ def _ask_json(messages: list[dict]) -> Optional[dict]:
 # ---------- comment ----------
 
 COMMENT_PROMPT = """You check fan feedback for a music-label fan platform (Global Records, Romania).
-A fan was asked to give feedback about a specific release. Judge ONLY the comment text.
+A fan was asked to PROMOTE a release with a comment. Judge ONLY the comment text.
 
 Return JSON with exactly these keys:
-- "relevant": true if it talks about this music (the song, chorus, vocals, lyrics, beat, production, video, the artist's sound). Generic praise with no link to the music is not relevant.
-- "specific": true if it names at least one concrete aspect (e.g. chorus, drop, voice, lyrics, a moment) instead of only "nice"/"super"/"fire".
+- "relevant": true if it reacts to this song, this artist or their music. Short, simple reactions count:
+  "îmi place mult", "e super piesa", "ce piesă!", "love this song" are relevant. Off-topic text is not.
+- "positive": true if the overall tone supports or praises the song or the artist. Simple praise is enough; no
+  details are needed. false if the comment is negative or critical (e.g. "nu-mi place primul vers", "e plictisitoare",
+  "the chorus is bad"), even if polite. Mixed comments count as positive only if the praise clearly dominates.
 - "spam": true for self-promotion, links, follow-for-follow, giveaways, copy-paste filler, emoji-only.
 - "offensive": true for insults, hate, harassment or slurs toward anyone. Negative but constructive criticism of the music is NOT offensive and stays valid.
-- "reason_ro": one short sentence in Romanian explaining the decision to the fan, friendly tone.
+- "reason_ro": one short sentence in Romanian explaining the decision to the fan, friendly tone. For a negative comment,
+  say kindly that the mission is to promote the song, so only supportive comments earn points.
 - "reason_en": the same sentence in English.
 The comment may be in Romanian or English."""
 
@@ -237,13 +245,13 @@ def _validate_comment(req: ValidateRequest) -> ValidationResult:
 
     if ai is not None:
         checks = Checks(
-            relevant=bool(ai.get("relevant")), specific=bool(ai.get("specific")),
+            relevant=bool(ai.get("relevant")), specific=bool(ai.get("positive")),
             spam=bool(ai.get("spam")) or local_spam, offensive=bool(ai.get("offensive")) or local_off,
             duplicate=duplicate,
         )
         ai_ro, ai_en = str(ai.get("reason_ro", "")), str(ai.get("reason_en", ""))
     else:
-        checks = Checks(relevant=wc >= 3, specific=wc >= 6, spam=local_spam, offensive=local_off, duplicate=duplicate)
+        checks = Checks(relevant=wc >= 2, specific=not NEGATIVE.search(text), spam=local_spam, offensive=local_off, duplicate=duplicate)
         ai_ro = ai_en = ""
     used_ai = ai is not None
 
@@ -258,13 +266,15 @@ def _validate_comment(req: ValidateRequest) -> ValidationResult:
                        "This comment is almost identical to one already sent.", checks, used_ai)
     if not checks.relevant or not checks.specific:
         return _result(req, "rejected",
-                       ai_ro or "Prea vag. Spune concret ce-ți place sau nu: refren, voce, instrumental.",
-                       ai_en or "Too vague. Say what you like or don't: chorus, vocals, production.", checks, used_ai)
+                       ai_ro or ("Misiunea e să promovezi piesa, așa că punctele se dau doar pe comentarii care o susțin."
+                                 if checks.relevant else "Spune ceva despre piesă sau despre artist."),
+                       ai_en or ("The mission is to promote the song, so only supportive comments earn points."
+                                 if checks.relevant else "Say something about the song or the artist."), checks, used_ai)
 
     with _lock:
         _comments.setdefault(req.missionId, []).append(text)
-    return _result(req, "approved", ai_ro or "Feedback concret și relevant despre piesă.",
-                   ai_en or "Specific, relevant feedback about the track.", checks, used_ai)
+    return _result(req, "approved", ai_ro or "Comentariu pozitiv despre piesă.",
+                   ai_en or "A supportive comment about the song.", checks, used_ai)
 
 
 # ---------- ticket ----------

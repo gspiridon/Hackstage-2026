@@ -215,7 +215,7 @@ def _check_youtube(req: LinkRequest, p: dict) -> LinkResult:
         if ai is None:
             return _out(req, "pending", "Comentariul e al tău, la clipul artistului. Echipa îl confirmă.",
                         "It's your comment, on the artist's video. The team confirms it.", Checks(), False, info)
-        checks = Checks(relevant=bool(ai.get("relevant")), specific=bool(ai.get("specific")),
+        checks = Checks(relevant=bool(ai.get("relevant")), specific=bool(ai.get("positive")),
                         spam=bool(ai.get("spam")), offensive=bool(ai.get("offensive")))
         ok = checks.relevant and checks.specific and not checks.spam and not checks.offensive
         return _out(req, "approved" if ok else "rejected",
