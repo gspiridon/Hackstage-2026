@@ -17,6 +17,7 @@
 html {
   background: var(--color-ink);
   color: var(--color-paper);
+  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -63,6 +64,17 @@ body {
 }
 .field::placeholder {
   color: var(--color-dim);
+}
+/* Native dropdowns: dark list, readable text (otherwise the light text sits on the OS's white list). */
+select.field {
+  color-scheme: dark;
+}
+select.field option {
+  background: var(--color-ink-2);
+  color: var(--color-paper);
+}
+select.field:disabled {
+  opacity: 0.6;
 }
 
 .btn {
