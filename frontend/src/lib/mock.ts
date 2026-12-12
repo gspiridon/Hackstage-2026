@@ -150,7 +150,7 @@ export const MISSIONS: Mission[] = [
     description: { ro: "Alege o piesă Global Records, ascult-o și scrie ce-ți place la ea. Ajunge și un „îmi place mult, e super piesă”. Comentariile negative nu primesc puncte: misiunea e să promovezi piesa.", en: "Pick a Global Records song, listen and say what you like about it. A simple \"love it, great song\" is enough. Negative comments earn no points: the mission is to promote the song." } },
   { id: "m2", type: "repost", multiplier: 1, xp: 40, coins: 15,
     title: { ro: "Repostează o lansare", en: "Repost a release" },
-    description: { ro: "Distribuie postarea oficială a unei piese și menționează artistul. O găsim automat pe contul oficial; altfel încarci un screenshot.", en: "Share a song's official post and mention the artist. We find it on the official account; otherwise upload a screenshot." } },
+    description: { ro: "Repostează sau distribuie postarea oficială a unei piese, apoi încarcă un screenshot cu repostarea ta (de exemplu fila Repostări de pe profilul tău TikTok). AI-ul recunoaște piesa, echipa confirmă.", en: "Repost or share a song's official post, then upload a screenshot of your repost (e.g. the Reposts tab on your TikTok profile). The AI recognises the song, the team confirms." } },
   { id: "m3", type: "sound", multiplier: 1, xp: 120, coins: 40,
     title: { ro: "Fă un clip cu sunetul unei piese", en: "Make a video with a song's sound" },
     description: { ro: "Fă un TikTok sau Reel original pe o piesă Global Records. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with a Global Records song. We find it among your public videos, or you send the link and a screenshot." } },

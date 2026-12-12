@@ -131,9 +131,11 @@ function Verdict({ r }: { r: ValidationResult }) {
 function Proof({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
   const s = useStore();
   const ro = s.lang === "ro";
-  // Comment: only a link to the fan's YouTube comment. Videos (sound, repost): TikTok login first.
+  // Comment: only a link to the fan's YouTube comment. Sound videos: TikTok login first.
+  // Reposts: TikTok doesn't show reposts to apps, so the screenshot comes first.
   // Other social missions: automatic, link, screenshot.
   const tabs = mission.type === "follow" ? (["auto", "manual"] as const)
+    : mission.type === "repost" ? (["manual", "link"] as const)
     : TIKTOK_TYPES.includes(mission.type) ? (["tiktok", "link", "manual"] as const)
     : AUTO_RULES[mission.type] ? (["auto", "link", "manual"] as const) : null;
   const [tab, setTab] = useState<string>(tabs?.[0] ?? "manual");
@@ -158,8 +160,9 @@ function Proof({ mission, onResult }: { mission: Mission; onResult: (r: Validati
   );
 }
 
-/** Missions proved by a video the fan posts: on TikTok we read it through the fan's own TikTok login. */
-const TIKTOK_TYPES: Mission["type"][] = ["sound", "repost"];
+/** Missions proved by a video the fan posts: on TikTok we read it through the fan's own TikTok login.
+ *  Not reposts: TikTok's API lists only the fan's own videos, never their reposts. */
+const TIKTOK_TYPES: Mission["type"][] = ["sound"];
 const NEEDS_SONG: Mission["type"][] = ["comment", "repost", "sound"];
 const ARTISTS_AZ = [...GR_ARTISTS].sort((a, b) => a.name.localeCompare(b.name));
 

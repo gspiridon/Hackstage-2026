@@ -30,6 +30,7 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
     e.preventDefault();
     if (!url.trim()) return setError(ro ? "Lipește linkul." : "Paste the link.");
     if (isComment && !youtube) return setError(ro ? "La comentarii verificăm doar linkuri de YouTube." : "For comments we only check YouTube links.");
+    if (/tiktok\.com/i.test(url) && mission.type === "repost") return setError(ro ? "TikTok nu le arată aplicațiilor repostările. Folosește fila Screenshot: fă o captură cu repostarea ta." : "TikTok doesn't show reposts to apps. Use the Screenshot tab: capture your repost.");
     if (/tiktok\.com/i.test(url)) return setError(ro ? "Pentru TikTok folosește fila TikTok: te conectezi cu contul tău și găsim clipul singuri." : "For TikTok use the TikTok tab: connect your account and we find the video ourselves.");
     setBusy(true); setError(""); setInfo(null);
     try {
@@ -63,7 +64,9 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
         onChange={(e) => { setUrl(e.target.value); setError(""); }} />
       <ul className="label space-y-1 text-dim">
         <li>▸ YouTube: {ro ? "citim clipul sau comentariul și verificăm că e al tău" : "we read the video or comment and check it's yours"}</li>
-        {!isComment && <li>▸ TikTok: {ro ? "în fila TikTok, cu conectarea contului tău" : "in the TikTok tab, by connecting your account"}</li>}
+        {!isComment && <li>▸ TikTok: {mission.type === "repost"
+          ? ro ? "repostările se dovedesc cu screenshot (fila Screenshot)" : "reposts are proved with a screenshot (Screenshot tab)"
+          : ro ? "în fila TikTok, cu conectarea contului tău" : "in the TikTok tab, by connecting your account"}</li>}
         {!isComment && <li>▸ Instagram / Facebook: {ro ? "screenshot + AI, apoi echipa" : "screenshot + AI, then the team"}</li>}
       </ul>
       {!isComment && !youtube && (

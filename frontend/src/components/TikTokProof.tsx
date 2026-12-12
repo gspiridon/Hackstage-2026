@@ -19,7 +19,18 @@ export function TikTokProof({ mission, onResult }: { mission: Mission; onResult:
 
   useEffect(() => {
     queueMicrotask(() => setLink(readTikTok()));
-    tiktokStatus().then((r) => setConfigured(r.configured)).catch(() => setConfigured(false));
+    // The free server may be asleep (first request 30–60 s) and fail once: retry before calling TikTok off.
+    let alive = true;
+    const ask = (left: number) =>
+      tiktokStatus()
+        .then((r) => alive && setConfigured(r.configured))
+        .catch(() => {
+          if (!alive) return;
+          if (left > 0) setTimeout(() => ask(left - 1), 5000);
+          else setConfigured(false);
+        });
+    ask(4);
+    return () => { alive = false; };
   }, []);
 
   const connect = async () => {
