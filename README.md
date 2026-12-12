@@ -11,7 +11,7 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 |---|---|
 | **Prototip live** (merge pe telefon și pe laptop) | **https://frontend-one-weld-pb6owqa109.vercel.app** |
 | Prezentare (PDF) | [docs/FANSTAGE-POWER-prezentare.pdf](docs/FANSTAGE-POWER-prezentare.pdf) |
-| Prezentare (PowerPoint, cu notițe de vorbitor) | [docs/FANSTAGE-POWER-prezentare.pptx](docs/FANSTAGE-POWER-prezentare.pptx) |
+| Prezentare (PowerPoint) | [docs/FANSTAGE-POWER-prezentare.pptx](docs/FANSTAGE-POWER-prezentare.pptx) |
 | Video de promovare (vertical, 12 s) | [docs/fanstage-promo.mp4](docs/fanstage-promo.mp4) |
 | API backend (FastAPI, documentație) | https://fanstage-power-api.onrender.com/docs |
 
