@@ -70,7 +70,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {!isAdmin && (
               <Link href="/profile" className="relative flex items-center gap-3 sm:gap-5" aria-label="XP and FanCoins">
                 <span className="flex items-baseline gap-1">
-                  <Counter value={s.xp} className="display text-xl text-magenta sm:text-4xl" />
+                  <Counter value={s.xp} className="display neon-soft text-xl sm:text-4xl" />
                   <span className="label text-magenta">XP</span>
                 </span>
                 <span className="flex items-baseline gap-1">

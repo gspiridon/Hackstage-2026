@@ -47,7 +47,7 @@ function Mystery() {
     <section className="grid gap-8 border-b border-line pb-10 lg:grid-cols-[1.3fr_1fr]">
       <Reveal deps={[s.lang]}>
         <p data-reveal className="label text-magenta">● {s.t("mystery_kicker")}</p>
-        <h1 data-reveal className="display mt-3 text-[clamp(4rem,14vw,10rem)]">
+        <h1 data-reveal className="display neon mt-3 text-[clamp(4rem,14vw,10rem)]">
           {revealed && answer ? answer.name : s.t("mystery_title")}
         </h1>
         <ol className="mt-8 border-t border-line">
@@ -93,7 +93,7 @@ function Mystery() {
           ) : (
             <form onSubmit={submit} className="relative">
               <p className="label text-dim">{s.t("mystery_now_worth")}</p>
-              <p className="display text-7xl text-magenta">+{worth} XP</p>
+              <p className="display neon text-7xl">+{worth} XP</p>
               <p className="mb-4 mt-2 text-sm text-dim">{s.t("mystery_one_try")}</p>
               <label htmlFor="guess" className="label mb-2 block text-dim">{s.t("mystery_input")}</label>
               <input
@@ -164,7 +164,7 @@ export default function Discover() {
                 <Link href="/missions" className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-4 hover:bg-ink-2">
                   <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                   <span>
-                    <span className="display text-3xl group-hover:text-magenta md:text-4xl"><Scramble text={r.title} hover={false} /></span>
+                    <span className="display neon-hover text-3xl md:text-4xl"><Scramble text={r.title} hover={false} /></span>
                     <span className="label ml-3 text-dim">{a.name}</span>
                   </span>
                   <span className="label text-dim">{r.date.slice(5).split("-").reverse().join(".")}</span>

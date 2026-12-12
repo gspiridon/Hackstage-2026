@@ -159,7 +159,7 @@ export default function Play() {
                 className="group grid w-full grid-cols-[3rem_1fr_auto] items-center gap-3 py-6 text-left disabled:cursor-default"
               >
                 <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
-                <span className={`display text-4xl md:text-6xl ${played ? "text-dim" : "group-hover:text-magenta"}`}>{s.t(g.key)}</span>
+                <span className={`display text-4xl md:text-6xl ${played ? "text-dim" : "neon-hover"}`}>{s.t(g.key)}</span>
                 <span className="label text-dim">{played ? s.t("played_today") : `+${GAME_XP[g.id]} XP`}</span>
               </button>
               {isOpen && (

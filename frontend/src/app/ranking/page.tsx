@@ -66,7 +66,7 @@ export default function Ranking() {
       <div className="mb-6 flex items-end justify-between gap-4 border-b border-line pb-6">
         <div>
           <p className="label text-dim">{s.lang === "ro" ? "Locul tău" : "Your rank"}</p>
-          <p className="display text-[clamp(6rem,22vw,14rem)] leading-none text-magenta">#{myRank}</p>
+          <p className="display text-[clamp(6rem,22vw,14rem)] leading-none neon">#{myRank}</p>
         </div>
         <div className="pb-4 text-right">
           <p className="display text-5xl">{s.xp.toLocaleString("en-US")}</p>

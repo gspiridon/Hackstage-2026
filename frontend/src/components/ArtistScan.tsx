@@ -258,7 +258,7 @@ export function ArtistScan() {
               </button>
             ))}
           </div>
-          <h2 className="pointer-events-none mt-2 select-none text-center font-[family-name:var(--font-anton)] text-[clamp(2.6rem,9vw,7rem)] uppercase leading-[0.9] text-transparent [-webkit-text-stroke:1px_rgba(242,239,230,0.55)]">
+          <h2 className="pointer-events-none mt-2 select-none text-center font-[family-name:var(--font-anton)] text-[clamp(2.6rem,9vw,7rem)] uppercase leading-[0.9] neon-outline">
             {ro ? "Scanează artiștii" : "Scan the artists"}
           </h2>
         </div>

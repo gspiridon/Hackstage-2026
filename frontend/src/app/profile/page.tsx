@@ -97,7 +97,7 @@ export default function Profile() {
     <div className="space-y-12">
       <Reveal deps={[s.lang]} className="border-b border-line pb-6">
         <p data-reveal className="label text-magenta">● @{ME.name}</p>
-        <h1 data-reveal className="display mt-3 text-[clamp(4rem,14vw,10rem)]">{s.t("level")} {s.level}</h1>
+        <h1 data-reveal className="display neon mt-3 text-[clamp(4rem,14vw,10rem)]">{s.t("level")} {s.level}</h1>
         <div data-reveal className="mt-4 h-2 w-full max-w-xl bg-line">
           <div className="h-full bg-magenta transition-[width] duration-700" style={{ width: `${(s.xp % 1000) / 10}%` }} />
         </div>

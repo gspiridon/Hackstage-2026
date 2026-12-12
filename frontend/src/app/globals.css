@@ -153,3 +153,36 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .glitch-text { animation: none !important; }
 }
+
+/* Neon sign: pink-white tube core with a magenta glow. Flicker animates the glow only,
+   never opacity, so GSAP reveals on the same element keep working. */
+.neon, .neon-soft, .group:hover .neon-hover {
+  color: #ffe1f0;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 6px #ff2e93,
+    0 0 16px #ff2e93,
+    0 0 34px #ff2e93,
+    0 0 70px #b0005f;
+}
+.neon { animation: neon-flicker 7s infinite; }
+@keyframes neon-flicker {
+  0%, 17%, 19.5%, 22%, 63%, 64.5%, 100% {
+    color: #ffe1f0;
+    text-shadow: 0 0 1px #fff, 0 0 6px #ff2e93, 0 0 16px #ff2e93, 0 0 34px #ff2e93, 0 0 70px #b0005f;
+  }
+  18%, 21%, 64% { color: #7a2a52; text-shadow: none; }
+}
+.neon-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #ffd1e8;
+  filter: drop-shadow(0 0 4px #ff2e93) drop-shadow(0 0 14px #ff2e93) drop-shadow(0 0 30px #b0005f);
+  animation: neon-outline-flicker 9s infinite;
+}
+@keyframes neon-outline-flicker {
+  0%, 40%, 41.5%, 43%, 100% { filter: drop-shadow(0 0 4px #ff2e93) drop-shadow(0 0 14px #ff2e93) drop-shadow(0 0 30px #b0005f); }
+  41%, 42.5% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon, .neon-outline { animation: none; }
+}
