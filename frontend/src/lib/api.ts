@@ -1,0 +1,136 @@
+// The only place the frontend talks to the backend.
+// Without NEXT_PUBLIC_API_URL everything runs on local mock logic, so the UI works on its own.
+// With it set (e.g. http://localhost:8000) the calls go to the FastAPI backend: see API_CONTRACT.md.
+
+import type { Mission, ValidationResult } from "./types";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
+export const USE_MOCK = API_URL === "";
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${path} failed with ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export type ValidateInput = {
+  userId: string;
+  mission: Mission;
+  text?: string;
+  imageDataUrl?: string;
+  link?: string;
+  code?: string;
+  /** Texts this user sent before, for the duplicate check in mock mode. */
+  previousTexts: string[];
+};
+
+const OK_CHECKS = { relevant: true, specific: true, spam: false, offensive: false, duplicate: false };
+
+export async function validateSubmission(input: ValidateInput): Promise<ValidationResult> {
+  if (!USE_MOCK) {
+    const { mission, userId, text, imageDataUrl, link, code } = input;
+    return post<ValidationResult>("/api/validate", {
+      userId, text, imageDataUrl, link, code,
+      missionId: mission.id,
+      missionType: mission.type,
+    });
+  }
+  await wait(1400);
+  return mockValidate(input);
+}
+
+export async function reviewSubmission(submissionId: string, decision: "approved" | "rejected") {
+  if (!USE_MOCK) return post<{ ok: boolean }>("/api/admin/review", { submissionId, decision });
+  await wait(300);
+  return { ok: true };
+}
+
+// ---------- Mock rules: same decision logic the backend should apply ----------
+
+const SPAM = /(follow\s*(me|back)|f4f|link in bio|http|www\.|giveaway|abonează-te|sub4sub)/i;
+const OFFENSIVE = /\b(idiot|idioat|prost|proasta|stupid|jeg|hate)\b/i;
+const VALID_TICKETS = ["GR-2026-DEMO", "GR-2026-0001", "GR-2026-0002"];
+
+function words(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s']/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 1);
+}
+
+function similarity(a: string, b: string) {
+  const A = new Set(words(a));
+  const B = new Set(words(b));
+  if (!A.size || !B.size) return 0;
+  let common = 0;
+  A.forEach((w) => B.has(w) && common++);
+  return common / Math.max(A.size, B.size);
+}
+
+function mockValidate(input: ValidateInput): ValidationResult {
+  const { mission } = input;
+  const xp = mission.xp * mission.multiplier;
+  const coins = mission.coins;
+
+  if (mission.type === "comment") {
+    const text = (input.text ?? "").trim();
+    const spam = SPAM.test(text);
+    const offensive = OFFENSIVE.test(text);
+    const duplicate = input.previousTexts.some((t) => similarity(t, text) > 0.8);
+    const wc = words(text).length;
+    const specific = wc >= 6;
+    const relevant = wc >= 3;
+    const checks = { relevant, specific, spam, offensive, duplicate };
+
+    if (spam || offensive || duplicate) {
+      return {
+        status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks,
+        reason: spam
+          ? { ro: "Arată ca spam. Spune ceva despre piesă.", en: "Looks like spam. Say something about the track." }
+          : offensive
+            ? { ro: "Limbaj ofensator. Critica e ok, jignirile nu.", en: "Offensive language. Criticism is fine, insults aren't." }
+            : { ro: "Ai mai trimis un comentariu aproape identic.", en: "You already sent an almost identical comment." },
+      };
+    }
+    if (!relevant || !specific) {
+      return {
+        status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks,
+        reason: { ro: "Prea scurt. Spune concret ce-ți place sau nu: refren, voce, instrumental.", en: "Too short. Say what you like or don't: chorus, vocals, production." },
+      };
+    }
+    return {
+      status: "approved", xpAwarded: xp, coinsAwarded: coins, checks,
+      reason: { ro: "Feedback concret și relevant despre piesă.", en: "Specific, relevant feedback about the track." },
+    };
+  }
+
+  if (mission.type === "ticket") {
+    const code = (input.code ?? "").trim().toUpperCase();
+    const ok = VALID_TICKETS.includes(code);
+    return {
+      status: ok ? "approved" : "rejected",
+      xpAwarded: ok ? xp : 0,
+      coinsAwarded: ok ? coins : 0,
+      checks: { ...OK_CHECKS, relevant: ok },
+      reason: ok
+        ? { ro: "Bilet valid. Ne vedem la concert!", en: "Valid ticket. See you at the show!" }
+        : { ro: "Codul nu există sau a fost deja folosit.", en: "This code doesn't exist or was already used." },
+    };
+  }
+
+  // Screenshots and photos: the AI can read them, but can't prove the post is real.
+  return {
+    status: "pending", xpAwarded: 0, coinsAwarded: 0, checks: OK_CHECKS,
+    reason: {
+      ro: "AI-ul a recunoscut lansarea în imagine. Publicarea o confirmă echipa Global Records.",
+      en: "The AI recognised the release in the image. The Global Records team confirms it was posted.",
+    },
+  };
+}

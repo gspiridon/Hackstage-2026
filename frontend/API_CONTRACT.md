@@ -1,0 +1,87 @@
+# API contract: frontend ↔ backend (FastAPI)
+
+The frontend works on its own with mock data. To connect it to the backend, create `frontend/.env.local`:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+and restart `npm run dev`. All calls live in `src/lib/api.ts`; the data shapes are in `src/lib/types.ts`.
+The backend's CORS list already allows `http://localhost:3000`.
+
+Bilingual texts use `{ "ro": "...", "en": "..." }`.
+
+---
+
+## 1. `POST /api/validate`: the AI Mission Validator
+
+Called when a fan sends proof for a mission.
+
+**Request**
+
+```json
+{
+  "userId": "me",
+  "missionId": "m1",
+  "missionType": "comment",
+  "text": "Îmi place cum intră refrenul după strofa a doua",
+  "imageDataUrl": "data:image/jpeg;base64,...",
+  "link": "https://www.tiktok.com/@user/video/123",
+  "code": "GR-2026-DEMO"
+}
+```
+
+`missionType` is one of `comment`, `repost`, `sound`, `ticket`, `photo`, `follow`.
+Fields that don't apply are left out: `text` for `comment`, `code` for `ticket`, `imageDataUrl` (+ optional `link`) for the rest.
+
+**Response: `ValidationResult`**
+
+```json
+{
+  "status": "approved",
+  "reason": { "ro": "Feedback concret și relevant despre piesă.", "en": "Specific, relevant feedback about the track." },
+  "xpAwarded": 60,
+  "coinsAwarded": 10,
+  "checks": {
+    "relevant": true,
+    "specific": true,
+    "spam": false,
+    "offensive": false,
+    "duplicate": false
+  }
+}
+```
+
+`status`: `approved` | `pending` | `rejected`.
+
+**Decision rules the frontend expects** (the mock in `api.ts` follows them):
+
+| Mission type | Result |
+|---|---|
+| `comment` | LLM checks relevant / specific / spam / offensive; backend checks duplicates. All good → `approved`. Spam, offensive or duplicate → `rejected`. Too vague → `rejected` with a hint. LLM error or unsure → `pending`. |
+| `ticket` | Code valid and unused → `approved`, otherwise `rejected`. |
+| `repost`, `sound`, `photo`, `follow` | Vision AI reads the screenshot, but can't prove it was posted → at most `pending`. Never auto-approve. No face recognition on `photo`. |
+
+`xpAwarded = mission.xp × mission.multiplier` when approved, else `0`. Constructive negative feedback must stay valid.
+
+## 2. `POST /api/admin/review`: manual review
+
+```json
+{ "submissionId": "uuid", "decision": "approved" }
+```
+
+Response: `{ "ok": true }`.
+
+## 3. Next endpoints (frontend still uses mock data for these)
+
+| Endpoint | Returns | Shape |
+|---|---|---|
+| `GET /api/artists` | Artists | `Artist[]` |
+| `GET /api/missions` | Active missions | `Mission[]` |
+| `POST /api/missions` | Admin creates a mission | `Mission` |
+| `GET /api/mystery` | Current week, **without** `answerArtistId`, only hints unlocked so far | `{ id, hints: Text[] }` |
+| `POST /api/mystery/guess` | `{ userId, value }` → `{ correct, xp, day }` | the server keeps the answer |
+| `GET /api/leaderboard` | Season ranking | `Fan[]` |
+| `GET /api/insights?artistId=` | Fan Insights dashboard | see `src/app/admin/insights/page.tsx` `DATA` |
+
+Data for tests must be fictional (hackathon rules, art. 9.5).

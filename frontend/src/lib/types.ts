@@ -1,0 +1,100 @@
+// Shared data shapes. API_CONTRACT.md describes the same shapes for the Python backend.
+
+export type Lang = "ro" | "en";
+export type Text = { ro: string; en: string };
+
+export type Artist = {
+  id: string;
+  name: string;
+  genre: string;
+  emerging: boolean;
+  /** Official photo URL, if the organiser provided one. Empty = typographic placeholder. */
+  imageUrl?: string;
+  bio: Text;
+};
+
+export type Release = {
+  id: string;
+  artistId: string;
+  title: string;
+  date: string; // ISO
+};
+
+export type MissionType = "comment" | "repost" | "sound" | "ticket" | "photo" | "follow";
+
+export type Mission = {
+  id: string;
+  artistId: string;
+  type: MissionType;
+  title: Text;
+  description: Text;
+  xp: number;
+  coins: number;
+  multiplier: 1 | 2;
+};
+
+export type Status = "approved" | "pending" | "rejected";
+
+export type ValidationResult = {
+  status: Status;
+  reason: Text;
+  xpAwarded: number;
+  coinsAwarded: number;
+  checks: {
+    relevant: boolean;
+    specific: boolean;
+    spam: boolean;
+    offensive: boolean;
+    duplicate: boolean;
+  };
+};
+
+export type Submission = {
+  id: string;
+  userId: string;
+  userName: string;
+  missionId: string;
+  text?: string;
+  imageDataUrl?: string;
+  link?: string;
+  code?: string;
+  createdAt: string;
+  result: ValidationResult;
+};
+
+export type MysteryWeek = {
+  id: string;
+  /** Six hints, Monday to Saturday. Reveal on Sunday. */
+  hints: Text[];
+  /** Kept on the server in production; the mock checks it locally. */
+  answerArtistId: string;
+};
+
+export type Guess = {
+  weekId: string;
+  value: string;
+  day: number; // 1 = Monday ... 6 = Saturday
+  correct: boolean;
+  xp: number;
+};
+
+export type Fan = {
+  id: string;
+  name: string;
+  xp: number;
+  isDemo?: boolean;
+};
+
+export type ShopItem = {
+  id: string;
+  title: Text;
+  description: Text;
+  price: number;
+  category: "merch" | "concert" | "festival" | "food";
+};
+
+export type RewardOption = {
+  id: string;
+  title: Text;
+  description: Text;
+};

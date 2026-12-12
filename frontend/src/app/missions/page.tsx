@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import { useStore, ME } from "@/lib/store";
+import { artistById } from "@/lib/mock";
+import { validateSubmission } from "@/lib/api";
+import { Reveal } from "@/components/motion";
+import { Stamp } from "@/components/Stamp";
+import type { DictKey } from "@/lib/i18n";
+import type { Mission, Submission, ValidationResult } from "@/lib/types";
+
+/** Shrinks an uploaded image so it fits in local storage. */
+function readImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.7));
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+const CHECKS: { k: keyof ValidationResult["checks"]; key: DictKey; good: boolean }[] = [
+  { k: "relevant", key: "chk_relevant", good: true },
+  { k: "specific", key: "chk_specific", good: true },
+  { k: "spam", key: "chk_spam", good: false },
+  { k: "offensive", key: "chk_offensive", good: false },
+  { k: "duplicate", key: "chk_duplicate", good: false },
+];
+
+function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
+  const s = useStore();
+  const [text, setText] = useState("");
+  const [image, setImage] = useState<string>();
+  const [link, setLink] = useState("");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mission.type === "comment" && !text.trim()) return setError(s.t("need_text"));
+    if (mission.type === "ticket" && !code.trim()) return setError(s.t("need_code"));
+    if (!["comment", "ticket"].includes(mission.type) && !image) return setError(s.t("need_image"));
+    setBusy(true);
+    try {
+      const previousTexts = s.submissions.filter((x) => x.text).map((x) => x.text!);
+      const result = await validateSubmission({ userId: ME.id, mission, text, imageDataUrl: image, link, code, previousTexts });
+      const sub: Submission = {
+        id: crypto.randomUUID(), userId: ME.id, userName: ME.name, missionId: mission.id,
+        text: text || undefined, imageDataUrl: image, link: link || undefined, code: code || undefined,
+        createdAt: new Date().toISOString(), result,
+      };
+      s.patch((st) => ({ submissions: [sub, ...st.submissions] }));
+      onResult(result);
+      setText(""); setImage(undefined); setLink(""); setCode("");
+    } catch {
+      setError("Backend error. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {mission.type === "comment" && (
+        <div>
+          <label className="label mb-2 block text-dim" htmlFor="c">{s.t("your_comment")}</label>
+          <textarea id="c" rows={4} className="field resize-none" value={text}
+            onChange={(e) => { setText(e.target.value); setError(""); }} placeholder={s.t("comment_ph")} />
+        </div>
+      )}
+      {mission.type === "ticket" && (
+        <div>
+          <label className="label mb-2 block text-dim" htmlFor="t">{s.t("ticket_code")}</label>
+          <input id="t" className="field font-mono uppercase" value={code}
+            onChange={(e) => { setCode(e.target.value); setError(""); }} placeholder="GR-2026-XXXX" />
+        </div>
+      )}
+      {!["comment", "ticket"].includes(mission.type) && (
+        <>
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-line p-6 text-center hover:border-magenta">
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={image} alt="" className="max-h-48" />
+            ) : (
+              <span className="label text-dim">+ {s.t("upload")}</span>
+            )}
+            <input type="file" accept="image/*" className="sr-only"
+              onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setImage(await readImage(f)); setError(""); } }} />
+          </label>
+          <div>
+            <label className="label mb-2 block text-dim" htmlFor="l">{s.t("link")}</label>
+            <input id="l" className="field" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.tiktok.com/@…" />
+          </div>
+        </>
+      )}
+      {error && <p className="text-sm text-alert">{error}</p>}
+      <button disabled={busy} className="btn btn-hot w-full sm:w-auto">
+        {busy ? s.t("checking") : s.t("submit")}
+      </button>
+    </form>
+  );
+}
+
+function Verdict({ r }: { r: ValidationResult }) {
+  const s = useStore();
+  const color = r.status === "approved" ? "text-magenta border-magenta" : r.status === "rejected" ? "text-alert border-alert" : "text-paper border-paper";
+  return (
+    <div className={`border p-4 ${color}`}>
+      <p className="display text-3xl">{s.t(`status_${r.status}`)}{r.xpAwarded > 0 && ` · +${r.xpAwarded} XP`}</p>
+      <p className="mt-1 text-paper">{s.p(r.reason)}</p>
+      <p className="label mt-4 text-dim">{s.t("ai_checks")}</p>
+      <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+        {CHECKS.map((c) => {
+          const ok = r.checks[c.k] === c.good;
+          return (
+            <li key={c.k} className="label flex gap-2 text-paper">
+              <span className={ok ? "text-magenta" : "text-alert"}>{ok ? "✓" : "✕"}</span>{s.t(c.key)}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default function Missions() {
+  const s = useStore();
+  const [open, setOpen] = useState<string | null>(s.missions[0]?.id ?? null);
+  const [last, setLast] = useState<{ missionId: string; r: ValidationResult } | null>(null);
+  const [stamp, setStamp] = useState<ValidationResult | null>(null);
+
+  const onResult = (missionId: string, r: ValidationResult) => {
+    setLast({ missionId, r });
+    setStamp(r);
+  };
+  const { give } = s;
+  const closeStamp = (r: ValidationResult) => {
+    if (r.status === "approved") give(r.xpAwarded, r.coinsAwarded);
+    setStamp(null);
+  };
+
+  return (
+    <div>
+      {stamp && (
+        <Stamp
+          status={stamp.status}
+          label={s.t(`status_${stamp.status}`)}
+          sub={stamp.status === "approved" ? `+${stamp.xpAwarded} XP · +${stamp.coinsAwarded} FC` : s.p(stamp.reason)}
+          onDone={() => closeStamp(stamp)}
+        />
+      )}
+
+      <Reveal deps={[s.lang]} className="mb-8 border-b border-line pb-6">
+        <h1 data-reveal className="display text-[clamp(3.5rem,11vw,8rem)]">{s.t("missions_title")}</h1>
+        <p data-reveal className="label mt-3 text-dim">{s.t("missions_sub")}</p>
+      </Reveal>
+
+      <ul className="border-t border-line">
+        {s.missions.map((m, i) => {
+          const a = artistById(m.artistId);
+          const isOpen = open === m.id;
+          return (
+            <li key={m.id} className="border-b border-line">
+              <button onClick={() => setOpen(isOpen ? null : m.id)}
+                className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
+                <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="label block text-dim">{a?.name} · {m.type}</span>
+                  <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
+                </span>
+                <span className="flex flex-col items-end gap-1">
+                  {m.multiplier === 2 && <span className="label bg-magenta px-2 py-0.5 text-ink">{s.t("double_xp")}</span>}
+                  <span className="label text-dim">+{m.xp * m.multiplier} XP</span>
+                </span>
+              </button>
+              {isOpen && (
+                <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
+                  <div className="space-y-4">
+                    <p className="text-dim">{s.p(m.description)}</p>
+                    <MissionForm mission={m} onResult={(r) => onResult(m.id, r)} />
+                  </div>
+                  {last?.missionId === m.id && <Verdict r={last.r} />}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {s.submissions.length > 0 && (
+        <section className="mt-12">
+          <h2 className="display mb-4 text-4xl">{s.t("history")}</h2>
+          <ul className="border-t border-line">
+            {s.submissions.map((sub) => {
+              const m = s.missions.find((x) => x.id === sub.missionId);
+              const st = sub.result.status;
+              return (
+                <li key={sub.id} className="grid grid-cols-[1fr_auto] gap-3 border-b border-line py-3">
+                  <span className="truncate">{m ? s.p(m.title) : sub.missionId}{sub.text && <span className="text-dim"> · “{sub.text}”</span>}</span>
+                  <span className={`label ${st === "approved" ? "text-magenta" : st === "rejected" ? "text-alert" : "text-paper"}`}>
+                    {s.t(`status_${st}`)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

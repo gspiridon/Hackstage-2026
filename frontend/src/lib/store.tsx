@@ -1,0 +1,141 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
+import { translate, pick, type DictKey } from "./i18n";
+import type { Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
+
+export type Role = "fan" | "admin";
+export type GameId = "lyric" | "emoji" | "puzzle";
+
+type State = {
+  lang: Lang;
+  role: Role;
+  xp: number;
+  coins: number;
+  demoDay: number | null; // 1..7 override for the demo, null = real weekday
+  guess: Guess | null;
+  gamesPlayed: Partial<Record<GameId, string>>; // date played
+  submissions: Submission[];
+  purchases: string[];
+  wins: number; // wins this year, 0..2
+  reward1?: string;
+  reward2?: string;
+  collab?: [string, string];
+  sessionArtist?: string;
+  extraMissions: Mission[];
+  mystery: MysteryWeek;
+};
+
+const INITIAL: State = {
+  lang: "ro",
+  role: "fan",
+  xp: 2250,
+  coins: 900,
+  demoDay: null,
+  guess: null,
+  gamesPlayed: {},
+  submissions: [],
+  purchases: [],
+  wins: 0,
+  extraMissions: [],
+  mystery: MYSTERY,
+};
+
+export const ME = { id: "me", name: "tu.fanstage" };
+const KEY = "fanstage-state-v1";
+
+const today = () => new Date().toISOString().slice(0, 10);
+/** 1 = Monday ... 7 = Sunday */
+const realWeekday = () => ((new Date().getDay() + 6) % 7) + 1;
+
+export type Award = { xp: number; coins: number; id: number };
+
+function useStoreValue() {
+  const [state, setState] = useState<State>(INITIAL);
+  const [ready, setReady] = useState(false);
+  const [award, setAward] = useState<Award | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      // Hydrate from localStorage after mount, so server and client render the same first frame.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
+    } catch {
+      /* corrupted storage: start fresh */
+    }
+    setReady(true);
+    // Keep several open tabs (fan + admin side by side in the demo) in sync.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY && e.newValue) setState({ ...INITIAL, ...JSON.parse(e.newValue) });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+    document.documentElement.lang = state.lang;
+  }, [state, ready]);
+
+  const patch = useCallback((p: Partial<State> | ((s: State) => Partial<State>)) => {
+    setState((s) => ({ ...s, ...(typeof p === "function" ? p(s) : p) }));
+  }, []);
+
+  const give = useCallback((xp: number, coins: number) => {
+    if (!xp && !coins) return;
+    setState((s) => ({ ...s, xp: s.xp + xp, coins: s.coins + coins }));
+    setAward({ xp, coins, id: Date.now() });
+  }, []);
+
+  const lang = state.lang;
+  const t = useCallback((k: DictKey) => translate(lang, k), [lang]);
+  const p = useCallback((x: Text) => pick(lang, x), [lang]);
+
+  const day = state.demoDay ?? realWeekday();
+  const missions = useMemo(() => [...state.extraMissions, ...MISSIONS], [state.extraMissions]);
+  const level = Math.floor(state.xp / 1000) + 1;
+
+  const playedToday = (g: GameId) => state.gamesPlayed[g] === today();
+  const markPlayed = (g: GameId, xp: number) => {
+    patch((s) => ({ gamesPlayed: { ...s.gamesPlayed, [g]: today() } }));
+    give(xp, Math.round(xp / 4));
+  };
+
+  const submitGuess = (value: string) => {
+    const answer = artistById(state.mystery.answerArtistId);
+    const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+    const correct = !!answer && norm(answer.name) === norm(value);
+    const d = Math.min(day, 6);
+    const xp = correct ? GUESS_XP[d - 1] : 0;
+    const guess: Guess = { weekId: state.mystery.id, value, day: d, correct, xp };
+    patch({ guess });
+    if (correct) give(xp, 50);
+    return guess;
+  };
+
+  const resetDemo = () => {
+    localStorage.removeItem(KEY);
+    setState({ ...INITIAL, lang: state.lang });
+  };
+
+  return {
+    ...state, ready, t, p, day, missions, level, award, give, patch,
+    playedToday, markPlayed, submitGuess, resetDemo, artists: ARTISTS,
+  };
+}
+
+type Store = ReturnType<typeof useStoreValue>;
+const Ctx = createContext<Store | null>(null);
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const value = useStoreValue();
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useStore() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useStore must be used inside StoreProvider");
+  return v;
+}

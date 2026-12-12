@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-ink-2: #141414;
+  --color-line: #2a2a2a;
+  --color-paper: #f2efe6;
+  --color-dim: #8a877f;
+  --color-magenta: #ff2e93;
+  --color-magenta-deep: #b0005f;
+  --color-alert: #ff4d3d;
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-grotesk);
+  --font-mono: var(--font-spacemono);
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-ink);
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--color-magenta);
+  color: var(--color-ink);
+}
+
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+
+.field {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--color-line);
+  padding: 12px 14px;
+  color: var(--color-paper);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field:focus {
+  border-color: var(--color-magenta);
+}
+.field::placeholder {
+  color: var(--color-dim);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--color-paper);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.btn-hot {
+  background: var(--color-magenta);
+  border-color: var(--color-magenta);
+  color: var(--color-ink);
+}
+.btn-hot:hover {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
