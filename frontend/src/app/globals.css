@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-ink-2: #141414;
+  --color-line: #2a2a2a;
+  --color-paper: #f2efe6;
+  --color-dim: #8a877f;
+  --color-magenta: #ff2e93;
+  --color-magenta-deep: #b0005f;
+  --color-alert: #ff4d3d;
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-grotesk);
+  --font-mono: var(--font-spacemono);
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-ink);
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--color-magenta);
+  color: var(--color-ink);
+}
+
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+
+.field {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--color-line);
+  padding: 12px 14px;
+  color: var(--color-paper);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field:focus {
+  border-color: var(--color-magenta);
+}
+.field::placeholder {
+  color: var(--color-dim);
+}
+/* Native dropdowns: dark list, readable text (otherwise the light text sits on the OS's white list). */
+select.field {
+  color-scheme: dark;
+}
+select.field option {
+  background: var(--color-ink-2);
+  color: var(--color-paper);
+}
+select.field:disabled {
+  opacity: 0.6;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--color-paper);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.btn-hot {
+  background: var(--color-magenta);
+  border-color: var(--color-magenta);
+  color: var(--color-ink);
+}
+.btn-hot:hover {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  animation: grain 0.6s steps(3) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-3%, 2%); }
+  66% { transform: translate(2%, -3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes beat-in {
+  from { clip-path: inset(-30% -10% 100% -10%); transform: translateY(30px); }
+  to { clip-path: inset(-30% -10% -30% -10%); transform: none; }
+}
+.beat-in {
+  animation: beat-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain, .beat-in { animation: none; }
+  .marquee-track { animation: none; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 2xA-style glitch: RGB split + sliced jitter on hover */
+.glitch {
+  position: relative;
+}
+.glitch:hover .glitch-text,
+.group:hover .glitch-text {
+  animation: glitch 0.45s steps(2) 2;
+  text-shadow: 3px 0 #ff2e93, -3px 0 #00e5ff;
+}
+@keyframes glitch {
+  0% { clip-path: inset(0 0 60% 0); transform: translate(-4px, 0); }
+  25% { clip-path: inset(40% 0 20% 0); transform: translate(4px, -2px); }
+  50% { clip-path: inset(70% 0 0 0); transform: translate(-2px, 2px); }
+  75% { clip-path: inset(10% 0 50% 0); transform: translate(3px, 0); }
+  100% { clip-path: inset(-20% -5% -20% -5%); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch-text { animation: none !important; }
+}
+
+/* Neon sign: pink-white tube core with a magenta glow. Flicker animates the glow only,
+   never opacity, so GSAP reveals on the same element keep working. */
+.neon, .neon-soft, .group:hover .neon-hover {
+  color: #ffe1f0;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 6px #ff2e93,
+    0 0 16px #ff2e93,
+    0 0 34px #ff2e93,
+    0 0 70px #b0005f;
+}
+.neon { animation: neon-flicker 7s infinite; }
+@keyframes neon-flicker {
+  0%, 17%, 19.5%, 22%, 63%, 64.5%, 100% {
+    color: #ffe1f0;
+    text-shadow: 0 0 1px #fff, 0 0 6px #ff2e93, 0 0 16px #ff2e93, 0 0 34px #ff2e93, 0 0 70px #b0005f;
+  }
+  18%, 21%, 64% { color: #7a2a52; text-shadow: none; }
+}
+.neon-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #ffd1e8;
+  filter: drop-shadow(0 0 4px #ff2e93) drop-shadow(0 0 14px #ff2e93) drop-shadow(0 0 30px #b0005f);
+  animation: neon-outline-flicker 9s infinite;
+}
+@keyframes neon-outline-flicker {
+  0%, 40%, 41.5%, 43%, 100% { filter: drop-shadow(0 0 4px #ff2e93) drop-shadow(0 0 14px #ff2e93) drop-shadow(0 0 30px #b0005f); }
+  41%, 42.5% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon, .neon-outline { animation: none; }
+}
+
+/* Music-note cursor replaces the native one (text fields keep the caret cursor). */
+html.note-cursor, html.note-cursor * { cursor: none !important; }
+html.note-cursor input, html.note-cursor textarea { cursor: text !important; }

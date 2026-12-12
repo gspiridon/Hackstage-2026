@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#0a0a0a"/>
+  <circle cx="420" cy="190" r="150" fill="#ff2e93"/>
+  <rect x="0" y="380" width="600" height="18" fill="#f2efe6"/>
+  <rect x="0" y="412" width="600" height="6" fill="#f2efe6"/>
+  <text x="30" y="330" font-family="Impact, Anton, sans-serif" font-size="210" fill="#f2efe6" letter-spacing="-4">NOVA</text>
+  <text x="34" y="500" font-family="Courier New, monospace" font-size="30" fill="#ff2e93">MIDNIGHT RAIN · 2026</text>
+  <text x="34" y="560" font-family="Courier New, monospace" font-size="22" fill="#8a877f">RISING STAR · GLOBAL RECORDS (DEMO)</text>
+  <g fill="#0a0a0a">
+    <rect x="300" y="90" width="12" height="200"/><rect x="340" y="60" width="12" height="260"/>
+    <rect x="380" y="100" width="12" height="180"/><rect x="420" y="40" width="12" height="300"/>
+    <rect x="460" y="110" width="12" height="160"/><rect x="500" y="80" width="12" height="220"/>
+  </g>
+</svg>
