@@ -29,6 +29,7 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url.trim()) return setError(ro ? "Lipește linkul." : "Paste the link.");
+    if (isComment && !youtube) return setError(ro ? "La comentarii verificăm doar linkuri de YouTube." : "For comments we only check YouTube links.");
     setBusy(true); setError(""); setInfo(null);
     try {
       const { link, ...result } = await checkLink({ mission, url: url.trim(), handles, imageDataUrl: image });

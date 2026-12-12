@@ -121,12 +121,26 @@ export type LinkInfo = {
 export type LinkResult = ValidationResult & { link?: LinkInfo | null };
 
 /** Proof by link: the backend checks the link on the platform where it can (see backend/app/links.py). */
+export type SongCheck = { found: boolean; title: string; artist: string; year: string };
+
+/** Is this a real song by this artist? (backend looks it up in the public iTunes catalogue). null = can't check now. */
+export async function songCheck(artist: string, title: string): Promise<SongCheck | null> {
+  if (USE_MOCK) return null;
+  try {
+    const q = new URLSearchParams({ artist, title });
+    const res = await fetch(`${API_URL}/api/song/check?${q}`);
+    return res.ok ? ((await res.json()) as SongCheck) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function checkLink(input: { mission: Mission; url: string; handles: Record<string, string>; imageDataUrl?: string }): Promise<LinkResult> {
   const { mission, url, handles, imageDataUrl } = input;
   if (!USE_MOCK) {
     try {
       return await post<LinkResult>("/api/link/check", {
-        missionId: mission.id, missionType: mission.type, url, handles, imageDataUrl,
+        missionId: mission.id, missionType: mission.type, url, handles, imageDataUrl, song: mission.song ?? "",
         mission: {
           title: releaseOf(mission), description: mission.description.en, artist: artistOf(mission),
           xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,
@@ -218,8 +232,9 @@ function mockValidate(input: ValidateInput): ValidationResult {
     const offensive = OFFENSIVE.test(text);
     const duplicate = input.previousTexts.some((t) => similarity(t, text) > 0.8);
     const wc = words(text).length;
-    const specific = wc >= 6;
-    const relevant = wc >= 3;
+    // "specific" = positive: the mission is to promote the song, so simple praise counts, dislike doesn't.
+    const specific = !/\b(nu[- ]?mi place|nu imi place|urat|urât|plictisitoar|nasol|groaznic|boring|don't like|bad)\b/i.test(text);
+    const relevant = wc >= 2;
     const checks = { relevant, specific, spam, offensive, duplicate };
 
     if (spam || offensive || duplicate) {
@@ -235,7 +250,9 @@ function mockValidate(input: ValidateInput): ValidationResult {
     if (!relevant || !specific) {
       return {
         status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks,
-        reason: { ro: "Prea scurt. Spune concret ce-ți place sau nu: refren, voce, instrumental.", en: "Too short. Say what you like or don't: chorus, vocals, production." },
+        reason: relevant
+          ? { ro: "Misiunea e să promovezi piesa, așa că punctele se dau doar pe comentarii care o susțin.", en: "The mission is to promote the song, so only supportive comments earn points." }
+          : { ro: "Spune ceva despre piesă sau despre artist.", en: "Say something about the song or the artist." },
       };
     }
     return {

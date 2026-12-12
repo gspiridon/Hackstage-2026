@@ -100,7 +100,9 @@ export type ShopItem = {
   title: Text;
   description: Text;
   price: number;
-  category: "merch" | "concert" | "festival" | "food";
+  category: "merch" | "concert" | "festival" | "food" | "music" | "experience";
+  /** Illustration key (components/ShopArt). */
+  art: import("@/components/ShopArt").Art;
 };
 
 export type RewardOption = {

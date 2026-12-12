@@ -3,8 +3,14 @@
 import { useStore } from "@/lib/store";
 import { SHOP } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
+import { ShopArt } from "@/components/ShopArt";
 import { burstFrom } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
+
+const CATEGORY: Record<string, { ro: string; en: string }> = {
+  merch: { ro: "merch", en: "merch" }, concert: { ro: "concert", en: "concert" }, festival: { ro: "festival", en: "festival" },
+  food: { ro: "mâncare", en: "food" }, music: { ro: "muzică", en: "music" }, experience: { ro: "experiență", en: "experience" },
+};
 
 export default function Shop() {
   const s = useStore();
@@ -33,12 +39,23 @@ export default function Shop() {
           return (
             <article key={item.id} className="flex flex-col justify-between gap-6 bg-ink p-5">
               <div>
+                <ShopArt art={item.art} className="mb-4 border border-line" />
                 <div className="flex justify-between">
                   <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="label text-dim">{item.category}</span>
+                  <span className="label text-dim">{s.p(CATEGORY[item.category])}</span>
                 </div>
-                <h2 className="display mt-6 text-4xl">{s.p(item.title)}</h2>
+                <h2 className="display mt-3 text-4xl">{s.p(item.title)}</h2>
                 <p className="mt-2 text-dim">{s.p(item.description)}</p>
+                <div className="mt-4">
+                  <div className="h-1.5 w-full bg-line">
+                    <div className="h-full bg-magenta transition-[width] duration-500" style={{ width: `${Math.min(100, (s.coins / item.price) * 100)}%` }} />
+                  </div>
+                  <p className={`label mt-1.5 text-[11px] ${short ? "text-dim" : "text-magenta"}`}>
+                    {short
+                      ? (s.lang === "ro" ? `Mai ai nevoie de ${(item.price - s.coins).toLocaleString("en-US")} FC` : `${(item.price - s.coins).toLocaleString("en-US")} FC to go`)
+                      : (s.lang === "ro" ? "Ai destule FanCoins ✓" : "You have enough FanCoins ✓")}
+                  </p>
+                </div>
               </div>
               <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <span className="font-mono text-xl">{item.price} FC</span>

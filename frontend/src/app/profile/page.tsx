@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useStore, ME } from "@/lib/store";
 import { ARTISTS, REWARDS_WIN1, REWARDS_WIN2, SHOP, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
+import { badges } from "@/lib/badges";
 import type { RewardOption } from "@/lib/types";
 
 function RewardRow({ title, options, chosen, locked, onChoose, lockedAt }: {
@@ -18,7 +19,7 @@ function RewardRow({ title, options, chosen, locked, onChoose, lockedAt }: {
   return (
     <div className={`border-t border-line pt-4 ${locked ? "opacity-40" : ""}`}>
       <p className="label mb-3 text-dim">
-        {title}{locked && ` · ${s.t("reward_locked")} ${lockedAt} ${lockedAt === 1 ? "win" : "wins"}`}
+        {title}{locked && ` · ${s.t("reward_locked")} ${lockedAt} ${s.lang === "ro" ? (lockedAt === 1 ? "victorie" : "victorii") : (lockedAt === 1 ? "win" : "wins")}`}
       </p>
       <div className="grid gap-px bg-line sm:grid-cols-2">
         {options.map((o) => {
@@ -90,7 +91,13 @@ function SessionPicker() {
 export default function Profile() {
   const s = useStore();
   const toNext = 1000 - (s.xp % 1000);
-  const detective = s.guess?.correct;
+  const list = badges({
+    xp: s.xp, level: s.level, submissions: s.submissions, gamesPlayed: s.gamesPlayed, purchases: s.purchases,
+    guessedRight: !!s.guess?.correct,
+    linkedPublic: Object.values(s.account?.socials ?? {}).filter((a) => a?.handle && a.isPublic).length,
+    missionType: (id) => [...s.aomMissions, ...s.missions].find((m) => m.id === id)?.type,
+  });
+  const unlocked = list.filter((b) => b.have >= b.need).length;
   const purchases = s.purchases.map((id) => SHOP.find((x) => x.id === id)).filter(Boolean);
 
   return (
@@ -140,15 +147,26 @@ export default function Profile() {
 
       <section>
         <h2 className="display mb-4 text-5xl md:text-7xl">{s.t("badges")}</h2>
-        <div className="grid gap-px bg-line sm:grid-cols-2">
-          <div className="bg-ink p-5">
-            <p className="display text-3xl text-magenta">{s.t("badge_early")}</p>
-            <p className="mt-1 text-dim">{s.t("badge_early_sub")} · NOVA</p>
-          </div>
-          <div className={`bg-ink p-5 ${detective ? "" : "opacity-40"}`}>
-            <p className={`display text-3xl ${detective ? "text-magenta" : ""}`}>{s.t("badge_detective")}</p>
-            <p className="mt-1 text-dim">{s.t("badge_detective_sub")}</p>
-          </div>
+        <p className="label mb-4 text-dim">{unlocked} / {list.length} {s.lang === "ro" ? "deblocate" : "unlocked"}</p>
+        <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-4">
+          {list.map((b) => {
+            const done = b.have >= b.need;
+            return (
+              <div key={b.id} className={`flex flex-col items-center gap-2 bg-ink p-5 text-center ${done ? "" : "opacity-45"}`}>
+                <span className={`grid h-16 w-16 place-items-center rounded-full border-2 font-mono text-2xl ${done ? "border-magenta bg-magenta/15 text-magenta shadow-[0_0_24px_rgba(255,46,147,0.45)]" : "border-line text-dim"}`}>
+                  {done ? b.icon : "🔒"}
+                </span>
+                <p className={`display text-2xl ${done ? "text-magenta" : ""}`}>{s.p(b.name)}</p>
+                <p className="text-xs text-dim">{s.p(b.how)}</p>
+                {!done && b.need > 1 && (
+                  <div className="mt-1 w-full">
+                    <div className="h-[3px] w-full bg-line"><div className="h-full bg-magenta" style={{ width: `${(b.have / b.need) * 100}%` }} /></div>
+                    <p className="label mt-1 text-[10px] text-dim">{b.have} / {b.need}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -167,7 +185,7 @@ export default function Profile() {
         )}
       </section>
 
-      <button onClick={s.resetDemo} className="label text-dim underline hover:text-paper">Reset demo</button>
+      <button onClick={s.resetDemo} className="label text-dim underline hover:text-paper">{s.lang === "ro" ? "Resetează demo-ul" : "Reset demo"}</button>
     </div>
   );
 }
