@@ -49,19 +49,19 @@ export const MISSIONS: Mission[] = [
     description: { ro: "Ascultă noul single și lasă un feedback concret: refren, voce, instrumental. Și criticile constructive sunt valide.", en: "Listen to the new single and leave specific feedback: chorus, vocals, production. Constructive criticism counts too." } },
   { id: "m2", artistId: "mira-k", type: "repost", multiplier: 2, xp: 40, coins: 15,
     title: { ro: "Repostează lansarea Neon Bloc", en: "Repost the Neon Bloc release" },
-    description: { ro: "Distribuie postarea oficială și încarcă un screenshot. Verificarea finală o face echipa Global Records.", en: "Share the official post and upload a screenshot. The Global Records team does the final check." } },
+    description: { ro: "Distribuie postarea oficială și menționează artistul. O găsim automat pe contul oficial; altfel încarci un screenshot.", en: "Share the official post and mention the artist. We find it on the official account; otherwise upload a screenshot." } },
   { id: "m3", artistId: "luca-vant", type: "sound", multiplier: 2, xp: 120, coins: 40,
     title: { ro: "Folosește Tramvaiul 41 ca sunet", en: "Use Tramvaiul 41 as a sound" },
-    description: { ro: "Fă un TikTok sau Reel original pe piesă și trimite linkul plus un screenshot.", en: "Make an original TikTok or Reel with the track and send the link and a screenshot." } },
+    description: { ro: "Fă un TikTok sau Reel original pe piesă. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with the track. We find it among your public videos, or you send the link and a screenshot." } },
   { id: "m4", artistId: "inna", type: "ticket", multiplier: 1, xp: 200, coins: 60,
     title: { ro: "Fii la concert", en: "Be at the show" },
     description: { ro: "Introdu codul de pe biletul tău. Demo: încearcă GR-2026-DEMO.", en: "Enter the code from your ticket. Demo: try GR-2026-DEMO." } },
   { id: "m5", artistId: "the-motans", type: "photo", multiplier: 1, xp: 150, coins: 50,
     title: { ro: "Poză cu artistul", en: "Photo with the artist" },
-    description: { ro: "Încarcă poza postată. O confirmă echipa sau artistul, fără recunoaștere facială.", en: "Upload the photo you posted. The team or the artist confirms it, no face recognition." } },
+    description: { ro: "Postează poza și menționează artistul. O găsim automat, apoi o confirmă echipa sau artistul, fără recunoaștere facială.", en: "Post the photo and mention the artist. We find it automatically, then the team or the artist confirms it, no face recognition." } },
   { id: "m6", artistId: "sava", type: "follow", multiplier: 2, xp: 20, coins: 5,
     title: { ro: "Urmărește-l pe SAVA", en: "Follow SAVA" },
-    description: { ro: "Dă follow și încarcă un screenshot.", en: "Follow and upload a screenshot." } },
+    description: { ro: "Dă follow. Pe YouTube verificăm automat abonarea; pe celelalte rețele, screenshot.", en: "Follow. On YouTube we check the subscription automatically; elsewhere, a screenshot." } },
 ];
 
 export const MYSTERY: MysteryWeek = {

@@ -7,7 +7,7 @@ import { reducedMotion } from "@/components/motion";
 
 const NAMES: Record<string, string> = {
   "/": "Discover", "/play": "Play", "/missions": "Missions", "/ranking": "Ranking",
-  "/shop": "Shop", "/profile": "Profile", "/account": "Account", "/admin": "Review", "/admin/create": "Create", "/admin/insights": "Insights",
+  "/shop": "Shop", "/profile": "Profile", "/account": "Account", "/admin": "Review", "/admin/create": "Create", "/admin/insights": "Insights", "/admin/activity": "Official",
 };
 
 /** Re-mounts on every navigation: a magenta curtain with the page name wipes away. */

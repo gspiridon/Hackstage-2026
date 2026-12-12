@@ -61,6 +61,48 @@ export async function validateSubmission(input: ValidateInput): Promise<Validati
   return mockValidate(input);
 }
 
+export type ActivityInput = {
+  mission: Mission;
+  platform: string;
+  kind: "comment" | "mention" | "sound_video" | "subscribe";
+  text: string;
+  teamConfirms: boolean;
+};
+
+/** Checks a post found on an official account (see official.ts). Falls back to local rules. */
+export async function checkActivity(input: ActivityInput): Promise<ValidationResult> {
+  const { mission, platform, kind, text, teamConfirms } = input;
+  if (!USE_MOCK) {
+    try {
+      return await post<ValidationResult>("/api/activity/check", {
+        missionId: mission.id, missionType: mission.type, platform, kind, text, teamConfirms,
+        mission: {
+          title: mission.title.en, description: mission.description.en,
+          artist: artistById(mission.artistId)?.name ?? "",
+          xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,
+        },
+      });
+    } catch (e) {
+      console.warn("POST /api/activity/check unavailable, using demo rules:", e);
+    }
+  }
+  await wait(900);
+  const bad = /(follow\s*(me|back)|f4f|link in bio|giveaway|http|www\.)/i.test(text);
+  if (bad) {
+    return { status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks: { ...OK_CHECKS, spam: true },
+      reason: { ro: "Postarea găsită arată ca spam.", en: "The post we found looks like spam." } };
+  }
+  const status = teamConfirms ? "pending" : "approved";
+  return {
+    status, checks: OK_CHECKS,
+    xpAwarded: status === "approved" ? mission.xp * mission.multiplier : 0,
+    coinsAwarded: status === "approved" ? mission.coins : 0,
+    reason: teamConfirms
+      ? { ro: "Am găsit postarea. Echipa confirmă și primești XP.", en: "We found the post. The team confirms, then you get XP." }
+      : { ro: "Am găsit postarea pe contul oficial. Misiune verificată automat.", en: "We found the post on the official account. Mission verified automatically." },
+  };
+}
+
 export async function reviewSubmission(submissionId: string, decision: "approved" | "rejected") {
   if (!USE_MOCK) {
     try {

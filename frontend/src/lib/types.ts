@@ -60,6 +60,8 @@ export type Submission = {
   code?: string;
   createdAt: string;
   result: ValidationResult;
+  /** Set when the proof was found on an official artist account (simulated in the demo). */
+  source?: { platform: string; kind: string; eventId: string };
 };
 
 export type MysteryWeek = {

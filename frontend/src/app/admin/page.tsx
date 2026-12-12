@@ -63,6 +63,12 @@ export default function Review() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={sub.imageDataUrl} alt="" className="max-h-64 w-full border border-line object-contain" />
                 )}
+                {sub.source && (
+                  <p className="label text-magenta">
+                    ● {s.lang === "ro" ? "Găsit automat pe contul oficial" : "Found automatically on the official account"} · {sub.source.platform} · {s.lang === "ro" ? "simulat" : "simulated"}
+                  </p>
+                )}
+                {sub.text && sub.source && <p className="text-sm">&ldquo;{sub.text}&rdquo;</p>}
                 {sub.link && <a href={sub.link} target="_blank" rel="noreferrer" className="truncate text-magenta underline">{sub.link}</a>}
                 <p className="text-sm text-dim">AI: {s.p(sub.result.reason)}</p>
                 <div className="mt-auto flex gap-2">

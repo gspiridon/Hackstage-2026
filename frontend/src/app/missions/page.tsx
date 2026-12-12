@@ -10,6 +10,8 @@ import { Stamp } from "@/components/Stamp";
 import { burst } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
 import { accessMessage, missionAccess, platformNames } from "@/lib/social";
+import { AUTO_RULES } from "@/lib/official";
+import { AutoVerify } from "@/components/AutoVerify";
 import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
@@ -136,6 +138,27 @@ function Verdict({ r }: { r: ValidationResult }) {
   );
 }
 
+/** Automatic check on the official account where possible, screenshot as the fallback. */
+function Proof({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
+  const s = useStore();
+  const [tab, setTab] = useState<"auto" | "manual">("auto");
+  if (!AUTO_RULES[mission.type]) return <MissionForm mission={mission} onResult={onResult} />;
+  const ro = s.lang === "ro";
+  return (
+    <div className="space-y-4">
+      <div className="flex border-b border-line" role="tablist">
+        {(["auto", "manual"] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={`label border-b-2 px-3 py-2 ${tab === t ? "border-magenta text-paper" : "border-transparent text-dim hover:text-paper"}`}>
+            {t === "auto" ? (ro ? "Automat" : "Automatic") : "Screenshot"}
+          </button>
+        ))}
+      </div>
+      {tab === "auto" ? <AutoVerify mission={mission} onResult={onResult} /> : <MissionForm mission={mission} onResult={onResult} />}
+    </div>
+  );
+}
+
 function Locked({ type }: { type: Mission["type"] }) {
   const s = useStore();
   const a = missionAccess(type, s.account);
@@ -219,7 +242,7 @@ export default function Missions() {
                 <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
                   <div className="space-y-4">
                     <p className="text-dim">{s.p(m.description)}</p>
-                    {access.ok ? <MissionForm mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
+                    {access.ok ? <Proof mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
                   </div>
                   {last?.missionId === m.id && <Verdict r={last.r} />}
                 </div>

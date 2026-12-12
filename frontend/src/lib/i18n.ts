@@ -10,6 +10,7 @@ const dict = {
   nav_review: { ro: "Verificare", en: "Review" },
   nav_create: { ro: "Creare", en: "Create" },
   nav_insights: { ro: "Insights", en: "Insights" },
+  nav_activity: { ro: "Conturi oficiale", en: "Official accounts" },
   role_fan: { ro: "Fan", en: "Fan" },
   role_admin: { ro: "Global Records", en: "Global Records" },
   season: { ro: "Sezon", en: "Season" },

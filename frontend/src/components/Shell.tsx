@@ -25,6 +25,7 @@ const ADMIN_NAV: typeof FAN_NAV = [
   { href: "/admin", key: "nav_review", short: "01" },
   { href: "/admin/create", key: "nav_create", short: "02" },
   { href: "/admin/insights", key: "nav_insights", short: "03" },
+  { href: "/admin/activity", key: "nav_activity", short: "04" },
 ];
 
 function Clock() {

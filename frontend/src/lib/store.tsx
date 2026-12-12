@@ -6,6 +6,7 @@ import { translate, pick, type DictKey } from "./i18n";
 import { setSoundEnabled } from "./sfx";
 import { fetchArtists } from "./api";
 import { hashPassword, type Account, type Socials } from "./social";
+import type { OfficialEvent } from "./official";
 import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
@@ -33,6 +34,10 @@ type State = {
   account: Account | null;
   /** Accounts registered on this device, so the demo can log out and back in. */
   accounts: Account[];
+  /** Simulated posts the demo fan "made" on the platforms (see official.ts). */
+  simFeed: OfficialEvent[];
+  /** Official-account events already used as proof, so one post counts once. */
+  usedEvents: string[];
 };
 
 const INITIAL: State = {
@@ -51,6 +56,8 @@ const INITIAL: State = {
   mystery: MYSTERY,
   account: null,
   accounts: [],
+  simFeed: [],
+  usedEvents: [],
 };
 
 export const ME = { id: "me", name: "tu.fanstage" };
