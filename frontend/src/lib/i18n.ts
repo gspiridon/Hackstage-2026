@@ -97,7 +97,7 @@ const dict = {
   close: { ro: "Închide", en: "Close" },
   ai_checks: { ro: "Ce a verificat AI-ul", en: "What the AI checked" },
   chk_relevant: { ro: "Relevant pentru piesă", en: "About the track" },
-  chk_specific: { ro: "Feedback concret", en: "Specific feedback" },
+  chk_specific: { ro: "Mesaj pozitiv", en: "Supportive" },
   chk_spam: { ro: "Fără spam", en: "No spam" },
   chk_offensive: { ro: "Fără limbaj ofensator", en: "No offensive language" },
   chk_duplicate: { ro: "Nu e duplicat", en: "Not a duplicate" },

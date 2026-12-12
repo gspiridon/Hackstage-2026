@@ -218,8 +218,9 @@ function mockValidate(input: ValidateInput): ValidationResult {
     const offensive = OFFENSIVE.test(text);
     const duplicate = input.previousTexts.some((t) => similarity(t, text) > 0.8);
     const wc = words(text).length;
-    const specific = wc >= 6;
-    const relevant = wc >= 3;
+    // "specific" = positive: the mission is to promote the song, so simple praise counts, dislike doesn't.
+    const specific = !/\b(nu[- ]?mi place|nu imi place|urat|urât|plictisitoar|nasol|groaznic|boring|don't like|bad)\b/i.test(text);
+    const relevant = wc >= 2;
     const checks = { relevant, specific, spam, offensive, duplicate };
 
     if (spam || offensive || duplicate) {
@@ -235,7 +236,9 @@ function mockValidate(input: ValidateInput): ValidationResult {
     if (!relevant || !specific) {
       return {
         status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks,
-        reason: { ro: "Prea scurt. Spune concret ce-ți place sau nu: refren, voce, instrumental.", en: "Too short. Say what you like or don't: chorus, vocals, production." },
+        reason: relevant
+          ? { ro: "Misiunea e să promovezi piesa, așa că punctele se dau doar pe comentarii care o susțin.", en: "The mission is to promote the song, so only supportive comments earn points." }
+          : { ro: "Spune ceva despre piesă sau despre artist.", en: "Say something about the song or the artist." },
       };
     }
     return {
