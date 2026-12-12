@@ -11,7 +11,7 @@ const DAYS = { ro: ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"]
 
 function MissionForm() {
   const s = useStore();
-  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "nova", xp: 30, coins: 10 });
+  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "inna", xp: 30, coins: 10 });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const save = (e: React.FormEvent) => {
@@ -41,7 +41,7 @@ function MissionForm() {
           </select></label>
         <label><span className="label mb-2 block text-dim">{s.t("f_artist")}</span>
           <select className="field" value={f.artistId} onChange={(e) => setF({ ...f, artistId: e.target.value })}>
-            {ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {GR_ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select></label>
         <label><span className="label mb-2 block text-dim">XP</span>
           <input type="number" min={0} className="field" value={f.xp} onChange={(e) => setF({ ...f, xp: +e.target.value })} /></label>

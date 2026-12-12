@@ -42,7 +42,7 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
       ro: "Distribuie postarea oficială și menționează artistul. Contul oficial primește menționarea, iar noi o potrivim cu contul tău.",
       en: "Share the official post and mention the artist. The official account receives the mention and we match it with your account.",
     },
-    sampleText: { ro: "Nu mă mai satur de Neon Bloc 💜 @mira.k", en: "Can't get enough of Neon Bloc 💜 @mira.k" },
+    sampleText: { ro: "«Up» de la INNA & Sean Paul e pe repeat ☀️ #INNA", en: "«Up» by INNA & Sean Paul is on repeat ☀️ #INNA" },
   },
   sound: {
     kind: "sound_video", platforms: ["tiktok", "instagram", "youtube"], teamConfirms: false,
@@ -50,7 +50,7 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
       ro: "Postează clipul cu sunetul piesei. Îl găsim printre clipurile tale publice, cu acordul tău.",
       en: "Post your video with the track's sound. We find it among your public videos, with your consent.",
     },
-    sampleText: { ro: "Dimineața în tramvai pe Tramvaiul 41 🚋🎧 #lucavant", en: "Morning ride on Tramvaiul 41 🚋🎧 #lucavant" },
+    sampleText: { ro: "Clipul meu pe «Sub pielea mea» 🖤🎧 #carlasdreams", en: "My video to «Sub pielea mea» 🖤🎧 #carlasdreams" },
   },
   photo: {
     kind: "mention", platforms: ["instagram", "facebook", "tiktok"], teamConfirms: true,
@@ -79,14 +79,14 @@ export const KIND_LABEL: Record<ActivityKind, Text> = {
 
 /** Fictional fans (same names as the demo ranking) and a few people who are not on FAN/STAGE. */
 export const SEED_FEED: OfficialEvent[] = [
-  { id: "e1", platform: "tiktok", kind: "sound_video", artistId: "luca-vant", author: "andreea.bpm", text: "Tramvaiul 41 pe repeat toată ziua 🚋 #lucavant", at: "2026-12-12T09:14:00Z" },
-  { id: "e2", platform: "instagram", kind: "mention", artistId: "mira-k", author: "vlad_onrepeat", text: "Neon Bloc e coloana sonoră a săptămânii @mira.k", at: "2026-12-12T09:40:00Z" },
-  { id: "e3", platform: "instagram", kind: "comment", artistId: "nova", author: "ioana.liveset", text: "Refrenul de la Midnight Rain mă urmărește de dimineață", at: "2026-12-12T10:05:00Z" },
-  { id: "e4", platform: "youtube", kind: "subscribe", artistId: "sava", author: "radu.frontrow", text: "", at: "2026-12-12T10:22:00Z" },
-  { id: "e5", platform: "tiktok", kind: "mention", artistId: "mira-k", author: "promo.followback.ro", text: "follow back pentru follow back!! link in bio", at: "2026-12-12T10:31:00Z" },
-  { id: "e6", platform: "facebook", kind: "comment", artistId: "the-motans", author: "maria.encore", text: "Abia aștept concertul din februarie!", at: "2026-12-12T11:02:00Z" },
+  { id: "e1", platform: "tiktok", kind: "sound_video", artistId: "carlas-dreams", author: "andreea.bpm", text: "«Sub pielea mea» pe repeat toată ziua 🖤 #carlasdreams", at: "2026-12-12T09:14:00Z" },
+  { id: "e2", platform: "instagram", kind: "mention", artistId: "inna", author: "vlad_onrepeat", text: "«Up» e coloana sonoră a săptămânii ☀️ #INNA", at: "2026-12-12T09:40:00Z" },
+  { id: "e3", platform: "instagram", kind: "comment", artistId: "irina-rimes", author: "ioana.liveset", text: "Refrenul de la «Acasă» mă urmărește de dimineață", at: "2026-12-12T10:05:00Z" },
+  { id: "e4", platform: "youtube", kind: "subscribe", artistId: "stefania", author: "radu.frontrow", text: "", at: "2026-12-12T10:22:00Z" },
+  { id: "e5", platform: "tiktok", kind: "mention", artistId: "inna", author: "promo.followback.ro", text: "follow back pentru follow back!! link in bio", at: "2026-12-12T10:31:00Z" },
+  { id: "e6", platform: "facebook", kind: "comment", artistId: "the-motans", author: "maria.encore", text: "Abia aștept următorul concert!", at: "2026-12-12T11:02:00Z" },
   { id: "e7", platform: "instagram", kind: "mention", artistId: "the-motans", author: "un.trecator", text: "Seară superbă la concert 📸", at: "2026-12-12T11:18:00Z" },
-  { id: "e8", platform: "tiktok", kind: "sound_video", artistId: "luca-vant", author: "tudor.808", text: "Am încercat trend-ul cu Tramvaiul 41 🎧", at: "2026-12-12T11:47:00Z" },
+  { id: "e8", platform: "tiktok", kind: "sound_video", artistId: "carlas-dreams", author: "tudor.808", text: "Am încercat trend-ul pe «Sub pielea mea» 🎧", at: "2026-12-12T11:47:00Z" },
 ];
 
 /** Demo fans count as registered FAN/STAGE members with the same handle on every platform. */
