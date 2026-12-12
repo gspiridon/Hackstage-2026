@@ -74,7 +74,7 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 | Comentariu la clipul altei piese | Respins: clipul e al altei piese |
 | Același link a doua oară | Respins: linkul a mai fost folosit |
 
-**Următorul pas:** TikTok și Instagram dau acces la comentarii doar prin API-urile de business, care cer aprobare. Cu conturile oficiale ale artiștilor, aceeași logică funcționează și acolo. Până atunci, dovezile de pe aceste rețele ajung la echipă pentru verificare manuală.
+**Următorul pas:** verificarea AI pe TikTok și Instagram (vezi *Ce urmează*). Până atunci, dovezile de pe aceste rețele ajung la echipă pentru verificare manuală.
 
 ### Implicare zilnică
 
@@ -89,7 +89,35 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 - **Global Records:** promovare mai ieftină decât reclamele și date despre piesele care prind, chiar înainte de lansare.
 - **Brandurile:** misiuni și premii sponsorizate.
 
-**Venituri:** misiuni și premii sponsorizate de branduri, un abonament opțional FAN/STAGE Pass pentru superfani și vânzare de merch și bilete. Punctele de clasament nu se pot cumpăra. Nu plătim pentru streamuri sau vizualizări, ca să respectăm regulile platformelor.
+**Venituri:** misiuni și premii sponsorizate de branduri, un abonament opțional FAN/STAGE Pass pentru superfani și vânzare de merch și bilete (detalii mai jos, în *Ce urmează*). Nu plătim pentru streamuri sau vizualizări, ca să respectăm regulile platformelor.
+
+## Avantajele aplicației
+
+- **Verificare reală, nu pe încredere.** AI-ul citește dovada direct de pe platformă (autorul, clipul, piesa, textul), nu din screenshoturi care se pot falsifica. Punctele ajung doar la activitate reală.
+- **Promovare organică, de la oameni reali.** Comentariile și clipurile vin de la fani adevărați, cu cuvintele lor. Algoritmii rețelelor sociale răsplătesc exact acest tip de activitate.
+- **Reflector pe artiștii noi.** Sezonul cu artistul misterios și misiunile cu puncte duble mută atenția fanilor de pe numele mari pe artiștii la început de drum.
+- **Fanii sunt răsplătiți concret.** Merch, bilete, album semnat, acces exclusiv și, pentru câștigătorul sezonului, propunerea unei colaborări.
+- **Motiv să revii zilnic.** Joc nou în fiecare zi, indiciul zilei, fragmente din cele mai noi piese, badge-uri și clasament.
+- **Date utile pentru label.** Global Records vede ce artiști și ce piese prind la public, chiar înainte de lansare, și cine sunt fanii cei mai activi.
+- **Cost mic.** Promovare mai ieftină decât reclamele plătite. Verificarea AI costă fracțiuni de cent pe dovadă.
+- **Corect și sigur.** Un link se folosește o singură dată, spamul și mesajele negative nu primesc puncte, iar cazurile neclare ajung la un om. Cheile API stau doar pe server.
+- **Funcționează oriunde.** Aplicație web gândită pentru telefon, în română și engleză, fără instalare.
+
+## Ce urmează
+
+### Verificare AI pe TikTok și Instagram
+
+- **TikTok:** fanul își conectează contul (TikTok Login Kit). Aplicația citește clipurile postate de el (descriere și copertă) și verifică dacă promovează piesa aleasă. Pentru comentarii și reposturi folosim API-ul de business, prin contul oficial al artistului.
+- **Instagram:** prin Instagram Graph API, pe conturile oficiale (Business/Creator) ale artiștilor Global Records: comentariile de la postări și reels, plus mențiunile artistului în postările fanilor.
+- Aceleași reguli ca pe YouTube: dovada trebuie să fie a fanului, să fie la artistul și piesa aleasă, să fie un mesaj real și pozitiv, iar fiecare link se folosește o singură dată.
+- Partea de backend pentru TikTok (logare și citirea clipurilor) e deja începută. Ambele platforme cer aprobarea aplicației de către TikTok și Meta.
+
+### Monetizare
+
+- **Misiuni sponsorizate.** Un brand plătește pentru o misiune, de exemplu „Fă un clip cu piesa X și #Brand”. Fanii primesc puncte duble, iar brandul primește conținut creat de fani, verificat de AI.
+- **FAN/STAGE Pass.** Abonament lunar opțional (de exemplu 15–20 lei): puncte în plus pe misiuni, acces mai devreme la piese noi, un joc bonus pe zi și o ramă specială pe profil. Bonusul se aplică la FanCoins, pentru magazin, așa că XP-ul de clasament rămâne egal pentru toți și concursul rămâne corect.
+- **Merch și bilete** vândute direct în aplicație, cu reduceri pentru fanii activi.
+- **Pachete pentru alte case de discuri:** aceeași platformă, oferită și altor label-uri.
 
 ## Tehnologii
 
