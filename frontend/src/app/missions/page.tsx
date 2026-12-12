@@ -14,26 +14,10 @@ import { sfx } from "@/lib/sfx";
 import { accessMessage, missionAccess, platformNames } from "@/lib/social";
 import { AUTO_RULES } from "@/lib/official";
 import { AutoVerify } from "@/components/AutoVerify";
+import { LinkProof } from "@/components/LinkProof";
+import { readImage } from "@/lib/image";
 import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
-
-/** Shrinks an uploaded image so it fits in local storage. */
-function readImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      resolve(c.toDataURL("image/jpeg", 0.7));
-      URL.revokeObjectURL(img.src);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-}
 
 const CHECKS: { k: keyof ValidationResult["checks"]; key: DictKey; good: boolean }[] = [
   { k: "relevant", key: "chk_relevant", good: true },
@@ -144,20 +128,27 @@ function Verdict({ r }: { r: ValidationResult }) {
 /** Automatic check on the official account where possible, screenshot as the fallback. */
 function Proof({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
   const s = useStore();
-  const [tab, setTab] = useState<"auto" | "manual">("auto");
-  if (!AUTO_RULES[mission.type]) return <MissionForm mission={mission} onResult={onResult} />;
   const ro = s.lang === "ro";
+  // Comment: write it here, or link a YouTube comment. Social missions: automatic, link, screenshot.
+  const tabs = mission.type === "comment" ? (["write", "link"] as const)
+    : mission.type === "follow" ? (["auto", "manual"] as const)
+    : AUTO_RULES[mission.type] ? (["auto", "link", "manual"] as const) : null;
+  const [tab, setTab] = useState<string>(tabs?.[0] ?? "manual");
+  if (!tabs) return <MissionForm mission={mission} onResult={onResult} />;
+  const label = (t: string) => (t === "auto" ? (ro ? "Automat" : "Automatic") : t === "link" ? "Link" : t === "write" ? (ro ? "Scrie aici" : "Write here") : "Screenshot");
   return (
     <div className="space-y-4">
       <div className="flex border-b border-line" role="tablist">
-        {(["auto", "manual"] as const).map((t) => (
+        {tabs.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
             className={`label border-b-2 px-3 py-2 ${tab === t ? "border-magenta text-paper" : "border-transparent text-dim hover:text-paper"}`}>
-            {t === "auto" ? (ro ? "Automat" : "Automatic") : "Screenshot"}
+            {label(t)}
           </button>
         ))}
       </div>
-      {tab === "auto" ? <AutoVerify mission={mission} onResult={onResult} /> : <MissionForm mission={mission} onResult={onResult} />}
+      {tab === "auto" ? <AutoVerify mission={mission} onResult={onResult} />
+        : tab === "link" ? <LinkProof mission={mission} onResult={onResult} />
+        : <MissionForm mission={mission} onResult={onResult} />}
     </div>
   );
 }

@@ -107,6 +107,44 @@ export async function checkActivity(input: ActivityInput): Promise<ValidationRes
   };
 }
 
+export type LinkInfo = {
+  platform: "tiktok" | "youtube" | "instagram" | "facebook";
+  kind: "video" | "comment" | "post";
+  url: string;
+  author: string;
+  title: string;
+  text: string;
+  published: string;
+  /** Details read from the platform itself (YouTube API), not only from the link. */
+  fromPlatform: boolean;
+};
+export type LinkResult = ValidationResult & { link?: LinkInfo | null };
+
+/** Proof by link: the backend checks the link on the platform where it can (see backend/app/links.py). */
+export async function checkLink(input: { mission: Mission; url: string; handles: Record<string, string>; imageDataUrl?: string }): Promise<LinkResult> {
+  const { mission, url, handles, imageDataUrl } = input;
+  if (!USE_MOCK) {
+    try {
+      return await post<LinkResult>("/api/link/check", {
+        missionId: mission.id, missionType: mission.type, url, handles, imageDataUrl,
+        mission: {
+          title: releaseOf(mission), description: mission.description.en, artist: artistOf(mission),
+          xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,
+        },
+      });
+    } catch (e) {
+      console.warn("POST /api/link/check unavailable, using demo rules:", e);
+    }
+  }
+  await wait(900);
+  const known = /(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch)/i.test(url);
+  return known
+    ? { status: "pending", xpAwarded: 0, coinsAwarded: 0, checks: OK_CHECKS,
+        reason: { ro: "Am primit linkul. Echipa îl confirmă.", en: "Link received. The team confirms it." } }
+    : { status: "rejected", xpAwarded: 0, coinsAwarded: 0, checks: { ...OK_CHECKS, relevant: false },
+        reason: { ro: "Linkul nu e de pe TikTok, YouTube, Instagram sau Facebook.", en: "The link isn't from TikTok, YouTube, Instagram or Facebook." } };
+}
+
 export async function reviewSubmission(submissionId: string, decision: "approved" | "rejected") {
   if (!USE_MOCK) {
     try {
