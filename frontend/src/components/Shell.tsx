@@ -128,10 +128,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-6 md:pb-16">{children}</main>
 
-      <footer className="label mx-auto hidden w-full max-w-6xl justify-between border-t border-line px-4 py-4 text-dim md:flex">
-        <span>Fan/Stage × Global Records · Hackstage 2026</span>
+      <footer className="label mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-2 border-t border-line px-4 pb-24 pt-4 text-dim md:pb-4">
+        <span>Fan/Stage × Global Records · Hackstage 2026 · {s.lang === "ro" ? "Echipa" : "Team"} <b className="text-magenta">POWER</b></span>
         {USE_MOCK && <span className="text-magenta">{s.t("mock_badge")}</span>}
       </footer>
 
