@@ -18,7 +18,7 @@ export function ArtistPoster({ artist, index, className = "" }: {
         <span className="label text-dim">{artist.genre}</span>
         {index !== undefined && <span className="label text-magenta">{String(index + 1).padStart(2, "0")}</span>}
       </div>
-      <span className="display break-words text-[clamp(2rem,7vw,3.5rem)] text-paper">{artist.name}</span>
+      <span className="display glitch-text break-words text-[clamp(2rem,7vw,3.5rem)] text-paper">{artist.name}</span>
     </div>
   );
 }

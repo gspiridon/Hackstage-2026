@@ -9,6 +9,9 @@ import { Marquee } from "@/components/Marquee";
 import { ArtistPoster } from "@/components/ArtistTile";
 import { VinylHero } from "@/components/VinylHero";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { Scramble } from "@/components/Scramble";
+import { burstFrom } from "@/components/burst";
+import { sfx } from "@/lib/sfx";
 
 const DAYS = {
   ro: ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"],
@@ -33,7 +36,11 @@ function Mystery() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!value.trim()) return setError(s.t("mystery_empty"));
-    s.submitGuess(value.trim());
+    const g = s.submitGuess(value.trim());
+    if (g.correct) {
+      sfx.success();
+      burstFrom(e.currentTarget as Element, 80);
+    } else sfx.fail();
   };
 
   return (
@@ -50,7 +57,7 @@ function Mystery() {
               <li key={i} data-reveal className="grid grid-cols-[3rem_1fr] items-baseline gap-2 border-b border-line py-3">
                 <span className={`label ${open ? "text-magenta" : "text-dim"}`}>{String(i + 1).padStart(2, "0")}</span>
                 {open ? (
-                  <span className="text-lg">{s.p(h)}</span>
+                  <Scramble text={s.p(h)} delay={i * 120} className="text-lg" />
                 ) : (
                   <span className="label text-dim">
                     {s.t("mystery_locked")} · {DAYS[s.lang][i]}
@@ -149,12 +156,12 @@ export default function Discover() {
       <ScrollReveal>
       <section>
         <div className="mb-4 flex items-end justify-between gap-4 border-b border-line pb-3">
-          <h2 data-sr className="display text-5xl md:text-7xl">{s.t("rising")}</h2>
+          <h2 data-sr className="display text-5xl md:text-7xl"><Scramble text={s.t("rising")} /></h2>
           <p className="label max-w-xs text-right text-dim">{s.t("rising_sub")}</p>
         </div>
         <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
           {rising.map((a, i) => (
-            <Link data-sr key={a.id} href="/missions" className="group relative overflow-hidden bg-ink">
+            <Link data-sr data-cursor="2x xp" key={a.id} href="/missions" className="group relative overflow-hidden bg-ink">
               <ArtistPoster artist={a} index={i} className="transition-[transform,background-color] duration-500 ease-out group-hover:-rotate-2 group-hover:scale-105 group-hover:bg-magenta-deep" />
               <span className="label absolute bottom-3 right-3 bg-magenta px-2 py-1 text-ink">{s.t("double_xp")}</span>
               <p className="p-3 text-sm text-dim">{s.p(a.bio)}</p>
@@ -166,7 +173,7 @@ export default function Discover() {
 
       <ScrollReveal>
       <section>
-        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("releases")}</h2>
+        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl"><Scramble text={s.t("releases")} /></h2>
         <ul>
           {RELEASES.map((r, i) => {
             const a = artistById(r.artistId)!;
@@ -175,7 +182,7 @@ export default function Discover() {
                 <Link href="/missions" className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-4 hover:bg-ink-2">
                   <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                   <span>
-                    <span className="display text-3xl group-hover:text-magenta md:text-4xl">{r.title}</span>
+                    <span className="display text-3xl group-hover:text-magenta md:text-4xl"><Scramble text={r.title} hover={false} /></span>
                     <span className="label ml-3 text-dim">{a.name}</span>
                   </span>
                   <span className="label text-dim">{r.date.slice(5).split("-").reverse().join(".")}</span>
@@ -189,7 +196,7 @@ export default function Discover() {
 
       <ScrollReveal>
       <section>
-        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("roster")}</h2>
+        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl"><Scramble text={s.t("roster")} /></h2>
         <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
           {roster.map((a, i) => (
             <div data-sr key={a.id} className="group overflow-hidden bg-ink">

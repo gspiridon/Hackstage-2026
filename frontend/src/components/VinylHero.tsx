@@ -28,6 +28,14 @@ const BEATS = [
   { ro: ["Cine", "urmează?"], en: ["Who's", "next?"] },
 ];
 
+const CALLOUTS = [
+  { part: "arm", side: "right", ro: "Fanul e acul", en: "The fan is the needle" },
+  { part: "spindle", side: "left", ro: "Artistul emergent", en: "The emerging artist" },
+  { part: "label", side: "right", ro: "Global Records", en: "Global Records" },
+  { part: "record", side: "left", ro: "Muzica nouă", en: "New music" },
+  { part: "plinth", side: "right", ro: "Comunitatea de fani", en: "The fan community" },
+] as const;
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
@@ -183,6 +191,8 @@ export function VinylHero() {
   const [blueprint, setBlueprint] = useState(false);
   const [hold, setHold] = useState(0);
   const holdRaf = useRef(0);
+  const calloutEls = useRef<(HTMLDivElement | null)[]>([]);
+  const lineEls = useRef<(SVGLineElement | null)[]>([]);
 
   useEffect(() => {
     const box = canvasBox.current!;
@@ -285,6 +295,9 @@ export function VinylHero() {
     arm.position.set(1.75, 0.05, -1.2);
     add(arm, [1.1, 1.4, -0.6], 1);
 
+    const named: Record<string, THREE.Object3D> = { arm, spindle, label: labelGroup, record, plinth };
+    const tmp = new THREE.Vector3();
+
     const allMeshes: THREE.Mesh[] = [];
     root.traverse((o) => { if ((o as THREE.Mesh).isMesh) allMeshes.push(o as THREE.Mesh); });
     const originals = new Map(allMeshes.map((m) => [m, m.material]));
@@ -386,6 +399,27 @@ export function VinylHero() {
       scene.environmentRotation.set(cursorY * 0.45, -cursorX * 0.8, 0);
 
       renderer.render(scene, camera);
+
+      // Exploded-view callouts: project each part to the screen, stack labels in two columns.
+      const w = box.clientWidth, h = box.clientHeight;
+      const show = clamp01((current.explode - 0.35) / 0.5);
+      CALLOUTS.forEach((c, i) => {
+        const el = calloutEls.current[i];
+        const ln = lineEls.current[i];
+        if (!el || !ln) return;
+        named[c.part].getWorldPosition(tmp).project(camera);
+        const px = (tmp.x * 0.5 + 0.5) * w;
+        const py = (-tmp.y * 0.5 + 0.5) * h;
+        const lx = c.side === "left" ? w * 0.06 : w * 0.94;
+        const ly = h * (0.42 + i * 0.09);
+        el.style.opacity = String(show);
+        el.style.transform = `translate(${c.side === "left" ? lx : lx - el.offsetWidth}px, ${ly - 10}px)`;
+        ln.setAttribute("x1", String(c.side === "left" ? lx + el.offsetWidth + 6 : lx - el.offsetWidth - 6));
+        ln.setAttribute("y1", String(ly));
+        ln.setAttribute("x2", String(px));
+        ln.setAttribute("y2", String(py));
+        ln.style.opacity = String(show);
+      });
     };
     loop();
 
@@ -442,6 +476,19 @@ export function VinylHero() {
       <div className="sticky top-0 h-[100dvh] overflow-hidden">
         <div ref={canvasBox} className="absolute inset-0 [&>canvas]:h-full [&>canvas]:w-full" />
         <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        <svg className="pointer-events-none absolute inset-0 hidden h-full w-full md:block" aria-hidden="true">
+          {CALLOUTS.map((c, i) => (
+            <line key={c.part} ref={(el) => { lineEls.current[i] = el; }} stroke="#ff2e93" strokeWidth="1" strokeDasharray="4 4" style={{ opacity: 0 }} />
+          ))}
+        </svg>
+        <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+          {CALLOUTS.map((c, i) => (
+            <div key={c.part} ref={(el) => { calloutEls.current[i] = el; }}
+              className="label absolute left-0 top-0 whitespace-nowrap border border-magenta bg-ink/80 px-2 py-1 text-paper" style={{ opacity: 0 }}>
+              <span className="text-magenta">{String(i + 1).padStart(2, "0")}</span> {c[s.lang]}
+            </div>
+          ))}
+        </div>
 
         <div className="pointer-events-none absolute inset-x-0 top-24 px-4 md:top-28 md:px-8">
           <p className="label text-magenta">● {String(beatIndex + 1).padStart(2, "0")} / 05</p>

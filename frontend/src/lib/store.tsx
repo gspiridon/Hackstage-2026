@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
 import { translate, pick, type DictKey } from "./i18n";
+import { setSoundEnabled } from "./sfx";
 import type { Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
@@ -11,6 +12,7 @@ export type GameId = "lyric" | "emoji" | "puzzle";
 type State = {
   lang: Lang;
   role: Role;
+  soundOn: boolean;
   xp: number;
   coins: number;
   demoDay: number | null; // 1..7 override for the demo, null = real weekday
@@ -30,6 +32,7 @@ type State = {
 const INITIAL: State = {
   lang: "ro",
   role: "fan",
+  soundOn: false,
   xp: 2250,
   coins: 900,
   demoDay: null,
@@ -77,6 +80,7 @@ function useStoreValue() {
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(state));
     document.documentElement.lang = state.lang;
+    setSoundEnabled(state.soundOn);
   }, [state, ready]);
 
   const patch = useCallback((p: Partial<State> | ((s: State) => Partial<State>)) => {

@@ -3,12 +3,16 @@
 import { useStore } from "@/lib/store";
 import { SHOP } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
+import { burstFrom } from "@/components/burst";
+import { sfx } from "@/lib/sfx";
 
 export default function Shop() {
   const s = useStore();
 
-  const buy = (id: string, price: number) => {
+  const buy = (id: string, price: number, el: Element) => {
     if (s.coins < price) return;
+    sfx.coin();
+    burstFrom(el, 30);
     s.patch((st) => ({ coins: st.coins - price, purchases: [...st.purchases, id] }));
   };
 
@@ -40,7 +44,7 @@ export default function Shop() {
                 <span className="font-mono text-xl">{item.price} FC</span>
                 <span className="flex items-center gap-3">
                   {owned > 0 && <span className="label text-magenta">{s.t("owned")} ×{owned}</span>}
-                  <button onClick={() => buy(item.id, item.price)} disabled={short} title={short ? s.t("not_enough") : undefined}
+                  <button onClick={(e) => buy(item.id, item.price, e.currentTarget)} disabled={short} title={short ? s.t("not_enough") : undefined}
                     className={`btn ${short ? "" : "btn-hot"}`}>
                     {short ? s.t("not_enough") : s.t("buy")}
                   </button>

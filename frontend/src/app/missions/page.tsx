@@ -6,6 +6,8 @@ import { artistById } from "@/lib/mock";
 import { validateSubmission } from "@/lib/api";
 import { Reveal } from "@/components/motion";
 import { Stamp } from "@/components/Stamp";
+import { burst } from "@/components/burst";
+import { sfx } from "@/lib/sfx";
 import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
@@ -141,6 +143,10 @@ export default function Missions() {
   const onResult = (missionId: string, r: ValidationResult) => {
     setLast({ missionId, r });
     setStamp(r);
+    if (r.status === "approved") {
+      sfx.success();
+      setTimeout(() => burst(undefined, undefined, 70), 350);
+    } else if (r.status === "rejected") sfx.fail();
   };
   const { give } = s;
   const closeStamp = (r: ValidationResult) => {

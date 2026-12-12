@@ -5,6 +5,8 @@ import { useStore, type GameId } from "@/lib/store";
 import { EMOJI_ROUNDS, GAME_XP, LYRIC_ROUNDS, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import type { DictKey } from "@/lib/i18n";
+import { burst } from "@/components/burst";
+import { sfx } from "@/lib/sfx";
 
 const GAMES: { id: GameId; key: DictKey }[] = [
   { id: "lyric", key: "game_lyric" },
@@ -25,7 +27,7 @@ function Quiz({ rounds, onFinish }: { rounds: Round[]; onFinish: (correct: numbe
   const choose = (k: number) => {
     if (picked !== null) return;
     setPicked(k);
-    if (k === r.answer) setCorrect((c) => c + 1);
+    if (k === r.answer) { setCorrect((c) => c + 1); sfx.coin(); } else sfx.fail();
   };
   const next = () => {
     if (last) return onFinish(correct);
@@ -111,6 +113,7 @@ export default function Play() {
   const finish = (game: GameId, ratio: number) => {
     const xp = Math.round(GAME_XP[game] * ratio);
     s.markPlayed(game, xp);
+    if (xp > 0) { sfx.success(); burst(undefined, window.innerHeight * 0.4, 50); }
     setResult({ game, xp });
     setOpen(null);
   };

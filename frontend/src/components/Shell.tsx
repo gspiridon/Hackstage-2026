@@ -9,6 +9,8 @@ import { USE_MOCK } from "@/lib/api";
 import type { DictKey } from "@/lib/i18n";
 import { Counter } from "./motion";
 import { AwardPop } from "./AwardPop";
+import { Cursor } from "./Cursor";
+import { setSoundEnabled } from "@/lib/sfx";
 
 const FAN_NAV: { href: string; key: DictKey; short: string }[] = [
   { href: "/", key: "nav_discover", short: "01" },
@@ -54,6 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <Cursor />
       <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link href={isAdmin ? "/admin" : "/"} className="display shrink-0 text-xl leading-none text-paper sm:text-2xl">
@@ -85,6 +88,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className={s.lang === "ro" ? "text-magenta" : "text-dim"}>RO</span>
               <span className="text-dim"> / </span>
               <span className={s.lang === "en" ? "text-magenta" : "text-dim"}>EN</span>
+            </button>
+            <button
+              onClick={() => { setSoundEnabled(!s.soundOn); s.patch({ soundOn: !s.soundOn }); }}
+              className={`label hidden whitespace-nowrap border px-2 py-1 sm:block ${s.soundOn ? "border-magenta text-magenta" : "border-line text-dim hover:border-paper"}`}
+              aria-pressed={s.soundOn}
+              data-cursor={s.soundOn ? "mute" : "sound"}
+            >
+              {s.soundOn ? "♪ ON" : "♪ OFF"}
             </button>
             <button onClick={switchRole} className="label whitespace-nowrap border border-line px-2 py-1 hover:border-paper">
               <span className="hidden sm:inline">{!isAdmin ? s.t("role_admin") : s.t("role_fan")}</span>
