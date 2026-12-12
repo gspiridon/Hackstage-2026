@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
 import { translate, pick, type DictKey } from "./i18n";
 import { setSoundEnabled } from "./sfx";
-import type { Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
+import { fetchArtists } from "./api";
+import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
 export type GameId = "lyric" | "emoji" | "puzzle";
@@ -58,6 +59,14 @@ function useStoreValue() {
   const [state, setState] = useState<State>(INITIAL);
   const [ready, setReady] = useState(false);
   const [award, setAward] = useState<Award | null>(null);
+  // Demo artists until the backend answers (GET /artists); they stay if it is unreachable.
+  const [artists, setArtists] = useState<Artist[]>(ARTISTS);
+
+  useEffect(() => {
+    let alive = true;
+    fetchArtists().then((list) => { if (alive && list) setArtists(list); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     try {
@@ -126,7 +135,7 @@ function useStoreValue() {
 
   return {
     ...state, ready, t, p, day, missions, level, award, give, patch,
-    playedToday, markPlayed, submitGuess, resetDemo, artists: ARTISTS,
+    playedToday, markPlayed, submitGuess, resetDemo, artists,
   };
 }
 

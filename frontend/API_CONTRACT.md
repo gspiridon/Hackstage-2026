@@ -72,11 +72,18 @@ Fields that don't apply are left out: `text` for `comment`, `code` for `ticket`,
 
 Response: `{ "ok": true }`.
 
-## 3. Next endpoints (frontend still uses mock data for these)
+## 3. Artists (connected)
+
+`GET /artists` (backend branch `feature/backend`, Supabase table `artists`) returns rows
+`{ id, name, genre, bio, image_url, is_emerging, created_at }`. The frontend maps them in
+`src/lib/api.ts` (`fetchArtists()`) to `Artist { id, name, genre, emerging, imageUrl, bio: { ro, en } }`;
+the same `bio` text is shown in both languages. Used by the artist carousel on Discover.
+If the call fails or returns an empty list, the demo artists from `mock.ts` stay.
+
+## 4. Next endpoints (frontend still uses mock data for these)
 
 | Endpoint | Returns | Shape |
 |---|---|---|
-| `GET /api/artists` | Artists | `Artist[]` |
 | `GET /api/missions` | Active missions | `Mission[]` |
 | `POST /api/missions` | Admin creates a mission | `Mission` |
 | `GET /api/mystery` | Current week, **without** `answerArtistId`, only hints unlocked so far | `{ id, hints: Text[] }` |

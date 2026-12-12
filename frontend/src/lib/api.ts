@@ -2,7 +2,7 @@
 // Without NEXT_PUBLIC_API_URL everything runs on local mock logic, so the UI works on its own.
 // With it set (e.g. http://localhost:8000) the calls go to the FastAPI backend: see API_CONTRACT.md.
 
-import type { Mission, ValidationResult } from "./types";
+import type { Artist, Mission, ValidationResult } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 export const USE_MOCK = API_URL === "";
@@ -133,4 +133,35 @@ function mockValidate(input: ValidateInput): ValidationResult {
       en: "The AI recognised the release in the image. The Global Records team confirms it was posted.",
     },
   };
+}
+
+/** One row of the backend "artists" table (GET /artists, Supabase). */
+type ArtistRow = {
+  id: string;
+  name: string;
+  genre: string | null;
+  bio: string | null;
+  image_url: string | null;
+  is_emerging: boolean;
+};
+
+/** Artists from the backend, or null in mock mode / when it can't be reached (the UI then keeps the demo list). */
+export async function fetchArtists(): Promise<Artist[] | null> {
+  if (USE_MOCK) return null;
+  try {
+    const res = await fetch(`${API_URL}/artists`);
+    if (!res.ok) return null;
+    const rows = (await res.json()) as ArtistRow[];
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      genre: r.genre ?? "",
+      emerging: r.is_emerging,
+      imageUrl: r.image_url ?? undefined,
+      bio: { ro: r.bio ?? "", en: r.bio ?? "" },
+    }));
+  } catch {
+    return null;
+  }
 }

@@ -186,3 +186,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .neon, .neon-outline { animation: none; }
 }
+
+/* Music-note cursor replaces the native one (text fields keep the caret cursor). */
+html.note-cursor, html.note-cursor * { cursor: none !important; }
+html.note-cursor input, html.note-cursor textarea { cursor: text !important; }
