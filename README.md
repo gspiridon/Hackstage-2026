@@ -82,15 +82,6 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 - **Descoperă:** fragmente oficiale de 30 s din cea mai nouă piesă a fiecărui artist (iTunes Search API), ascultate direct în aplicație.
 - **Artistul misterios:** indiciul zilei.
 
-## Impact și model de business
-
-- **Artiștii:** vizibilitate organică, prin fani reali.
-- **Fanii:** premii, experiențe și recunoaștere.
-- **Global Records:** promovare mai ieftină decât reclamele și date despre piesele care prind, chiar înainte de lansare.
-- **Brandurile:** misiuni și premii sponsorizate.
-
-**Venituri:** misiuni și premii sponsorizate de branduri, un abonament opțional FAN/STAGE Pass pentru superfani și vânzare de merch și bilete (detalii mai jos, în *Ce urmează*). Nu plătim pentru streamuri sau vizualizări, ca să respectăm regulile platformelor.
-
 ## Avantajele aplicației
 
 - **Verificare reală, nu pe încredere.** AI-ul citește dovada direct de pe platformă (autorul, clipul, piesa, textul), nu din screenshoturi care se pot falsifica. Punctele ajung doar la activitate reală.
