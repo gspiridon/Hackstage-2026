@@ -7,6 +7,11 @@ import { ShopArt } from "@/components/ShopArt";
 import { burstFrom } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
 
+const CATEGORY: Record<string, { ro: string; en: string }> = {
+  merch: { ro: "merch", en: "merch" }, concert: { ro: "concert", en: "concert" }, festival: { ro: "festival", en: "festival" },
+  food: { ro: "mâncare", en: "food" }, music: { ro: "muzică", en: "music" }, experience: { ro: "experiență", en: "experience" },
+};
+
 export default function Shop() {
   const s = useStore();
 
@@ -37,7 +42,7 @@ export default function Shop() {
                 <ShopArt art={item.art} className="mb-4 border border-line" />
                 <div className="flex justify-between">
                   <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="label text-dim">{item.category}</span>
+                  <span className="label text-dim">{s.p(CATEGORY[item.category])}</span>
                 </div>
                 <h2 className="display mt-3 text-4xl">{s.p(item.title)}</h2>
                 <p className="mt-2 text-dim">{s.p(item.description)}</p>

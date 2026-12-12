@@ -27,10 +27,11 @@ export type Account = {
 /**
  * Where a mission's proof can be checked. A mission needs at least one PUBLIC account on one of
  * these platforms: posts on private profiles can't be seen, so they can't be verified.
- * Empty list = no social account needed (the comment is written here, the ticket code is typed here).
+ * Empty list = no social account needed (the ticket code is typed here).
+ * Comment: the proof is a link to the fan's YouTube comment, read through the YouTube API.
  */
 export const MISSION_PLATFORMS: Record<MissionType, Platform[]> = {
-  comment: [],
+  comment: ["youtube"],
   ticket: [],
   repost: ["instagram", "tiktok", "facebook"],
   sound: ["tiktok", "instagram", "youtube"],

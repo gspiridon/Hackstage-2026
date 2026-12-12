@@ -6,7 +6,8 @@ import { useStore, ME } from "@/lib/store";
 import { GR_ARTISTS, artistById } from "@/lib/mock";
 import { SONGS } from "@/lib/games";
 import { MISSION_TYPE_LABEL } from "@/lib/i18n";
-import { validateSubmission } from "@/lib/api";
+import { songCheck, validateSubmission } from "@/lib/api";
+import { LATEST } from "@/lib/latest";
 import { Reveal } from "@/components/motion";
 import { Stamp } from "@/components/Stamp";
 import { burst } from "@/components/burst";
@@ -129,13 +130,13 @@ function Verdict({ r }: { r: ValidationResult }) {
 function Proof({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
   const s = useStore();
   const ro = s.lang === "ro";
-  // Comment: write it here, or link a YouTube comment. Social missions: automatic, link, screenshot.
-  const tabs = mission.type === "comment" ? (["write", "link"] as const)
-    : mission.type === "follow" ? (["auto", "manual"] as const)
+  // Comment: only a link to the fan's YouTube comment. Social missions: automatic, link, screenshot.
+  const tabs = mission.type === "follow" ? (["auto", "manual"] as const)
     : AUTO_RULES[mission.type] ? (["auto", "link", "manual"] as const) : null;
   const [tab, setTab] = useState<string>(tabs?.[0] ?? "manual");
+  if (mission.type === "comment") return <LinkProof mission={mission} onResult={onResult} />;
   if (!tabs) return <MissionForm mission={mission} onResult={onResult} />;
-  const label = (t: string) => (t === "auto" ? (ro ? "Automat" : "Automatic") : t === "link" ? "Link" : t === "write" ? (ro ? "Scrie aici" : "Write here") : "Screenshot");
+  const label = (t: string) => (t === "auto" ? (ro ? "Automat" : "Automatic") : t === "link" ? "Link" : "Screenshot");
   return (
     <div className="space-y-4">
       <div className="flex border-b border-line" role="tablist">
@@ -162,11 +163,24 @@ function Aim({ mission, onResult }: { mission: Mission; onResult: (r: Validation
   const [artistId, setArtistId] = useState(mission.artistId ?? "");
   const [song, setSong] = useState("");
   const [other, setOther] = useState(false);
+  // A typed song must be found in the catalogue (backend /api/song/check) before the proof can be sent.
+  const [lookup, setLookup] = useState<{ q: string; state: "checking" | "found" | "missing" | "offline"; title?: string }>({ q: "", state: "missing" });
   const needsSong = NEEDS_SONG.includes(mission.type);
-  const songs = SONGS.filter((x) => x.artistId === artistId).map((x) => x.title);
+  const latest = LATEST[artistId]?.title;
+  const songs = [...new Set([...(latest ? [latest] : []), ...SONGS.filter((x) => x.artistId === artistId).map((x) => x.title)])];
+  const typed = other || songs.length === 0;
+  const verify = async (q: string) => {
+    const name = artistById(artistId)?.name ?? "";
+    if (!q.trim() || !name) return;
+    setLookup({ q, state: "checking" });
+    const r = await songCheck(name, q.trim());
+    setLookup(r === null ? { q, state: "offline" } : r.found ? { q, state: "found", title: r.title } : { q, state: "missing" });
+  };
+  const songOk = !typed || (lookup.q === song && (lookup.state === "found" || lookup.state === "offline"));
+  const finalSong = typed && lookup.state === "found" && lookup.q === song ? lookup.title ?? song : song;
   const aom = s.monthArtist.announced ? s.monthArtist.artistId : null;
-  const ready = !!artistId && (!needsSong || !!song.trim());
-  const aimed = ready ? s.aimMission(mission, artistId, needsSong ? song : undefined) : null;
+  const ready = !!artistId && (!needsSong || (!!song.trim() && songOk));
+  const aimed = ready ? s.aimMission(mission, artistId, needsSong ? finalSong : undefined) : null;
 
   return (
     <div className="space-y-4">
@@ -174,7 +188,7 @@ function Aim({ mission, onResult }: { mission: Mission; onResult: (r: Validation
         <label className="block">
           <span className="label mb-2 block text-dim">{s.t("pick_artist")}</span>
           <select className="field" value={artistId} disabled={!!mission.artistId}
-            onChange={(e) => { setArtistId(e.target.value); setSong(""); setOther(false); }}>
+            onChange={(e) => { setArtistId(e.target.value); setSong(""); setOther(false); setLookup({ q: "", state: "missing" }); }}>
             <option value="">{s.t("choose_artist")}</option>
             {ARTISTS_AZ.map((a) => <option key={a.id} value={a.id}>{a.name}{a.id === aom ? " ★ 2X" : ""}</option>)}
           </select>
@@ -190,8 +204,24 @@ function Aim({ mission, onResult }: { mission: Mission; onResult: (r: Validation
                 <option value="__other">{s.t("other_song")}</option>
               </select>
             ) : (
-              <input className="field" value={song} maxLength={80} placeholder={s.t("song_title_ph")}
-                onChange={(e) => setSong(e.target.value)} />
+              <>
+                <div className="flex gap-2">
+                  <input className="field" value={song} maxLength={80} placeholder={s.t("song_title_ph")}
+                    onChange={(e) => setSong(e.target.value)} onBlur={() => song.trim() && lookup.q !== song && verify(song)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); verify(song); } }} />
+                  <button type="button" className="btn shrink-0 text-xs" disabled={!song.trim() || lookup.state === "checking"} onClick={() => verify(song)}>
+                    {s.lang === "ro" ? "Verifică" : "Check"}
+                  </button>
+                </div>
+                {lookup.q === song && song.trim() !== "" && (
+                  <span className={`label mt-1 block text-[11px] ${lookup.state === "found" ? "text-magenta" : lookup.state === "missing" ? "text-alert" : "text-dim"}`}>
+                    {lookup.state === "checking" ? (s.lang === "ro" ? "Caut piesa…" : "Looking it up…")
+                      : lookup.state === "found" ? `✓ ${lookup.title}`
+                      : lookup.state === "missing" ? (s.lang === "ro" ? `Nu am găsit piesa la ${artistById(artistId)?.name}. Verifică titlul.` : `Song not found for ${artistById(artistId)?.name}. Check the title.`)
+                      : (s.lang === "ro" ? "Nu putem verifica acum; echipa confirmă titlul." : "Can't check now; the team confirms the title.")}
+                  </span>
+                )}
+              </>
             )}
           </label>
         )}

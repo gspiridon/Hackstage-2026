@@ -121,12 +121,26 @@ export type LinkInfo = {
 export type LinkResult = ValidationResult & { link?: LinkInfo | null };
 
 /** Proof by link: the backend checks the link on the platform where it can (see backend/app/links.py). */
+export type SongCheck = { found: boolean; title: string; artist: string; year: string };
+
+/** Is this a real song by this artist? (backend looks it up in the public iTunes catalogue). null = can't check now. */
+export async function songCheck(artist: string, title: string): Promise<SongCheck | null> {
+  if (USE_MOCK) return null;
+  try {
+    const q = new URLSearchParams({ artist, title });
+    const res = await fetch(`${API_URL}/api/song/check?${q}`);
+    return res.ok ? ((await res.json()) as SongCheck) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function checkLink(input: { mission: Mission; url: string; handles: Record<string, string>; imageDataUrl?: string }): Promise<LinkResult> {
   const { mission, url, handles, imageDataUrl } = input;
   if (!USE_MOCK) {
     try {
       return await post<LinkResult>("/api/link/check", {
-        missionId: mission.id, missionType: mission.type, url, handles, imageDataUrl,
+        missionId: mission.id, missionType: mission.type, url, handles, imageDataUrl, song: mission.song ?? "",
         mission: {
           title: releaseOf(mission), description: mission.description.en, artist: artistOf(mission),
           xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,

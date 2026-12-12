@@ -23,17 +23,17 @@ function PrivacyNote() {
   const s = useStore();
   return (
     <div className="border border-magenta/60 bg-magenta/10 p-4 text-sm">
-      <p className="label mb-1 text-magenta">{s.lang === "ro" ? "Important" : "Important"}</p>
+      <p className="label mb-1 text-magenta">Important</p>
       {s.lang === "ro" ? (
         <p>
           Dacă un cont e <b>privat</b>, nu putem vedea postările de pe el, deci <b>nu toate misiunile pot fi
-          îndeplinite</b> cu acel cont: repostările, sunetele, follow-urile și pozele nu pot fi verificate.
-          Comentariile și biletele merg oricum. Poți schimba setările oricând.
+          îndeplinite</b> cu acel cont: comentariile, repostările, sunetele, follow-urile și pozele nu pot fi verificate.
+          Biletele merg oricum. Poți schimba setările oricând.
         </p>
       ) : (
         <p>
           If an account is <b>private</b>, we can&apos;t see its posts, so <b>not every mission can be completed</b>
-          {" "}with it: reposts, sounds, follows and photos can&apos;t be verified. Comments and tickets always work.
+          {" "}with it: comments, reposts, sounds, follows and photos can&apos;t be verified. Tickets always work.
           You can change this any time.
         </p>
       )}

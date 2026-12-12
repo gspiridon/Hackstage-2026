@@ -19,7 +19,7 @@ function RewardRow({ title, options, chosen, locked, onChoose, lockedAt }: {
   return (
     <div className={`border-t border-line pt-4 ${locked ? "opacity-40" : ""}`}>
       <p className="label mb-3 text-dim">
-        {title}{locked && ` · ${s.t("reward_locked")} ${lockedAt} ${lockedAt === 1 ? "win" : "wins"}`}
+        {title}{locked && ` · ${s.t("reward_locked")} ${lockedAt} ${s.lang === "ro" ? (lockedAt === 1 ? "victorie" : "victorii") : (lockedAt === 1 ? "win" : "wins")}`}
       </p>
       <div className="grid gap-px bg-line sm:grid-cols-2">
         {options.map((o) => {
@@ -185,7 +185,7 @@ export default function Profile() {
         )}
       </section>
 
-      <button onClick={s.resetDemo} className="label text-dim underline hover:text-paper">Reset demo</button>
+      <button onClick={s.resetDemo} className="label text-dim underline hover:text-paper">{s.lang === "ro" ? "Resetează demo-ul" : "Reset demo"}</button>
     </div>
   );
 }

@@ -68,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             {!isAdmin && (
-              <Link href="/profile" className="relative flex items-center gap-2 sm:gap-5" aria-label="XP and FanCoins">
+              <Link href="/profile" className="relative flex items-center gap-2 sm:gap-5" aria-label={s.lang === "ro" ? "XP și FanCoins" : "XP and FanCoins"}>
                 <span className="flex items-baseline gap-1">
                   <Counter value={s.xp} className="display neon-soft text-xl sm:text-4xl" />
                   <span className="label text-magenta">XP</span>
@@ -90,7 +90,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => s.patch({ lang: s.lang === "ro" ? "en" : "ro" })}
               className="label whitespace-nowrap border border-line px-2 py-1 hover:border-paper"
-              aria-label="Change language"
+              aria-label={s.lang === "ro" ? "Schimbă limba" : "Change language"}
             >
               <span className="text-magenta sm:hidden">{s.lang.toUpperCase()}</span>
               <span className="hidden sm:inline">
