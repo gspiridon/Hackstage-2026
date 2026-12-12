@@ -107,17 +107,13 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 
 ### Verificare AI pe TikTok și Instagram
 
-- **TikTok:** fanul își conectează contul (TikTok Login Kit). Aplicația citește clipurile postate de el (descriere și copertă) și verifică dacă promovează piesa aleasă. Pentru comentarii și reposturi folosim API-ul de business, prin contul oficial al artistului.
-- **Instagram:** prin Instagram Graph API, pe conturile oficiale (Business/Creator) ale artiștilor Global Records: comentariile de la postări și reels, plus mențiunile artistului în postările fanilor.
 - Aceleași reguli ca pe YouTube: dovada trebuie să fie a fanului, să fie la artistul și piesa aleasă, să fie un mesaj real și pozitiv, iar fiecare link se folosește o singură dată.
-- Partea de backend pentru TikTok (logare și citirea clipurilor) e deja începută. Ambele platforme cer aprobarea aplicației de către TikTok și Meta.
-
+- Partea de backend pentru TikTok (logare și citirea clipurilor) e deja începută.
+  
 ### Monetizare
 
 - **Misiuni sponsorizate.** Un brand plătește pentru o misiune, de exemplu „Fă un clip cu piesa X și #Brand”. Fanii primesc puncte duble, iar brandul primește conținut creat de fani, verificat de AI.
 - **FAN/STAGE Pass.** Abonament lunar opțional (de exemplu 15–20 lei): puncte în plus pe misiuni, acces mai devreme la piese noi, un joc bonus pe zi și o ramă specială pe profil. Bonusul se aplică la FanCoins, pentru magazin, așa că XP-ul de clasament rămâne egal pentru toți și concursul rămâne corect.
-- **Merch și bilete** vândute direct în aplicație, cu reduceri pentru fanii activi.
-- **Pachete pentru alte case de discuri:** aceeași platformă, oferită și altor label-uri.
 
 ## Tehnologii
 
