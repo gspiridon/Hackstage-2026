@@ -140,7 +140,7 @@ body {
 }
 .glitch:hover .glitch-text,
 .group:hover .glitch-text {
-  animation: glitch 0.18s steps(2) 1;
+  animation: glitch 0.45s steps(2) 2;
   text-shadow: 3px 0 #ff2e93, -3px 0 #00e5ff;
 }
 @keyframes glitch {

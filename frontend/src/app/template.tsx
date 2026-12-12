@@ -4,20 +4,15 @@ import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { reducedMotion } from "@/components/motion";
-import { useStore } from "@/lib/store";
-import type { DictKey } from "@/lib/i18n";
 
-const NAMES: Record<string, DictKey> = {
-  "/": "nav_discover", "/play": "nav_play", "/missions": "nav_missions", "/ranking": "nav_ranking",
-  "/shop": "nav_shop", "/profile": "nav_profile", "/admin": "nav_review", "/admin/create": "nav_create",
-  "/admin/insights": "nav_insights", "/admin/activity": "nav_activity",
+const NAMES: Record<string, string> = {
+  "/": "Discover", "/play": "Play", "/missions": "Missions", "/ranking": "Ranking",
+  "/shop": "Shop", "/profile": "Profile", "/account": "Account", "/admin": "Review", "/admin/create": "Create", "/admin/insights": "Insights", "/admin/activity": "Official",
 };
 
 /** Re-mounts on every navigation: a magenta curtain with the page name wipes away. */
 export default function Template({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const s = useStore();
-  const name = NAMES[path] ? s.t(NAMES[path]) : path === "/account" ? (s.lang === "ro" ? "Cont" : "Account") : "Fan/Stage";
   const curtain = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLSpanElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -42,7 +37,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
     <>
       <div ref={curtain} aria-hidden="true"
         className="fixed inset-0 z-[55] hidden items-center justify-center overflow-hidden bg-magenta">
-        <span ref={word} className="display block text-[clamp(4rem,18vw,14rem)] text-ink">{name}</span>
+        <span ref={word} className="display block text-[clamp(4rem,18vw,14rem)] text-ink">{NAMES[path] ?? "Fan/Stage"}</span>
       </div>
       <div ref={page}>{children}</div>
     </>

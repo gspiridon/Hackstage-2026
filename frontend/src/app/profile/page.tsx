@@ -5,7 +5,6 @@ import { useStore, ME } from "@/lib/store";
 import { ARTISTS, REWARDS_WIN1, REWARDS_WIN2, SHOP, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import type { RewardOption } from "@/lib/types";
-import { LEVELS, badges, levelInfo, personalStats } from "@/lib/progress";
 
 function RewardRow({ title, options, chosen, locked, onChoose, lockedAt }: {
   title: string;
@@ -90,28 +89,19 @@ function SessionPicker() {
 
 export default function Profile() {
   const s = useStore();
-  const lvl = levelInfo(s.xp);
-  const ro = s.lang === "ro";
-  const stats = personalStats({
-    xp: s.xp, submissions: s.submissions, missions: s.missions, purchases: s.purchases,
-    gamesPlayed: s.gamesPlayed, guessCorrect: !!s.guess?.correct, account: s.account, artistOfMonth: s.artistOfMonth,
-  });
-  const allBadges = badges(stats, s.xp);
-  const earned = allBadges.filter((b) => b.value >= b.goal).length;
+  const toNext = 1000 - (s.xp % 1000);
+  const detective = s.guess?.correct;
   const purchases = s.purchases.map((id) => SHOP.find((x) => x.id === id)).filter(Boolean);
 
   return (
     <div className="space-y-12">
       <Reveal deps={[s.lang]} className="border-b border-line pb-6">
-        <p data-reveal className="label text-magenta">● @{s.account?.username ?? ME.name}</p>
-        <h1 data-reveal className="display neon mt-3 text-[clamp(4rem,14vw,10rem)]">{s.t("level")} {lvl.n}</h1>
-        <p data-reveal className="display text-3xl text-paper md:text-5xl">{s.p(lvl.name)}</p>
+        <p data-reveal className="label text-magenta">● @{ME.name}</p>
+        <h1 data-reveal className="display neon mt-3 text-[clamp(4rem,14vw,10rem)]">{s.t("level")} {s.level}</h1>
         <div data-reveal className="mt-4 h-2 w-full max-w-xl bg-line">
-          <div className="h-full bg-magenta transition-[width] duration-700" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
+          <div className="h-full bg-magenta transition-[width] duration-700" style={{ width: `${(s.xp % 1000) / 10}%` }} />
         </div>
-        <p data-reveal className="label mt-2 text-dim">
-          {lvl.next !== null ? `${(lvl.next - s.xp).toLocaleString("en-US")} XP → ${s.t("level")} ${lvl.n + 1} · ${s.p(lvl.nextName!)}` : (ro ? "Nivel maxim atins" : "Top level reached")}
-        </p>
+        <p data-reveal className="label mt-2 text-dim">{toNext} XP → {s.t("level")} {s.level + 1}</p>
       </Reveal>
 
       <section className="grid gap-px bg-line sm:grid-cols-3">
@@ -125,45 +115,6 @@ export default function Profile() {
             <p className="display mt-2 text-6xl">{x.v}</p>
           </div>
         ))}
-      </section>
-
-      <section>
-        <h2 className="display mb-4 text-5xl md:text-7xl">{ro ? "Statisticile tale" : "Your stats"}</h2>
-        <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-          {[
-            { k: ro ? "Loc în clasament" : "Ranking", v: `#${stats.rank}`, sub: ro ? `din ${stats.fans} fani` : `of ${stats.fans} fans` },
-            { k: ro ? "Misiuni trimise" : "Missions sent", v: stats.sent, sub: ro ? `${stats.approved} aprobate · ${stats.pending} în așteptare` : `${stats.approved} approved · ${stats.pending} pending` },
-            { k: ro ? "Rată de aprobare" : "Approval rate", v: `${stats.approvalRate}%`, sub: ro ? "verificate de AI și echipă" : "checked by AI and the team" },
-            { k: ro ? "XP din misiuni" : "XP from missions", v: stats.missionXp.toLocaleString("en-US"), sub: ro ? `${stats.autoVerified} verificate automat` : `${stats.autoVerified} auto-verified` },
-            { k: ro ? "Comentarii aprobate" : "Approved comments", v: stats.comments, sub: ro ? "feedback pentru artiști" : "feedback for artists" },
-            { k: ro ? "Promovări" : "Promotions", v: stats.promos, sub: ro ? "repostări și clipuri" : "reposts and videos" },
-            { k: ro ? "Artiști susținuți" : "Artists supported", v: `${stats.artistsSupported}/${stats.totalArtists}`, sub: stats.favorite ? (ro ? `favorit: ${stats.favorite}` : `favourite: ${stats.favorite}`) : "—" },
-            { k: ro ? "FanCoins cheltuite" : "FanCoins spent", v: stats.spent.toLocaleString("en-US"), sub: ro ? `${stats.purchases} recompense` : `${stats.purchases} rewards` },
-          ].map((x) => (
-            <div key={x.k} className="bg-ink p-5">
-              <p className="label text-dim">{x.k}</p>
-              <p className="display mt-2 text-5xl">{x.v}</p>
-              <p className="label mt-1 text-dim">{x.sub}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="display mb-4 text-5xl md:text-7xl">{ro ? "Niveluri" : "Levels"}</h2>
-        <ol className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
-          {LEVELS.map((l, i) => {
-            const n = i + 1;
-            const state = n < lvl.n ? "done" : n === lvl.n ? "now" : "locked";
-            return (
-              <li key={l.min} className={`bg-ink p-4 ${state === "locked" ? "opacity-40" : ""} ${state === "now" ? "outline outline-2 -outline-offset-2 outline-magenta" : ""}`}>
-                <p className={`label ${state === "now" ? "text-magenta" : "text-dim"}`}>{s.t("level")} {n}{state === "done" && " ✓"}</p>
-                <p className={`display mt-1 text-2xl ${state === "now" ? "neon-soft" : ""}`}>{s.p(l.name)}</p>
-                <p className="label mt-1 text-dim">{l.min.toLocaleString("en-US")} XP</p>
-              </li>
-            );
-          })}
-        </ol>
       </section>
 
       <section>
@@ -188,28 +139,17 @@ export default function Profile() {
       </section>
 
       <section>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="display text-5xl md:text-7xl">{s.t("badges")}</h2>
-          <span className="label text-magenta">{earned} / {allBadges.length}</span>
+        <h2 className="display mb-4 text-5xl md:text-7xl">{s.t("badges")}</h2>
+        <div className="grid gap-px bg-line sm:grid-cols-2">
+          <div className="bg-ink p-5">
+            <p className="display text-3xl text-magenta">{s.t("badge_early")}</p>
+            <p className="mt-1 text-dim">{s.t("badge_early_sub")} · NOVA</p>
+          </div>
+          <div className={`bg-ink p-5 ${detective ? "" : "opacity-40"}`}>
+            <p className={`display text-3xl ${detective ? "text-magenta" : ""}`}>{s.t("badge_detective")}</p>
+            <p className="mt-1 text-dim">{s.t("badge_detective_sub")}</p>
+          </div>
         </div>
-        <ul className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-4">
-          {allBadges.map((b) => {
-            const done = b.value >= b.goal;
-            return (
-              <li key={b.id} className={`bg-ink p-5 ${done ? "" : "opacity-50"}`}>
-                <span aria-hidden="true" className={`grid h-12 w-12 place-items-center rounded-full border text-xl ${done ? "border-magenta text-magenta shadow-[0_0_18px_#ff2e93]" : "border-line text-dim"}`}>{b.icon}</span>
-                <p className={`display mt-3 text-2xl ${done ? "text-magenta" : ""}`}>{s.p(b.name)}</p>
-                <p className="mt-1 text-sm text-dim">{s.p(b.how)}</p>
-                {!done && (
-                  <div className="mt-3 h-1 bg-line" aria-label={`${Math.min(b.value, b.goal)} / ${b.goal}`}>
-                    <div className="h-full bg-magenta" style={{ width: `${Math.round((Math.min(b.value, b.goal) / b.goal) * 100)}%` }} />
-                  </div>
-                )}
-                {done && <p className="label mt-2 text-magenta">✓ {ro ? "Obținut" : "Earned"}</p>}
-              </li>
-            );
-          })}
-        </ul>
       </section>
 
       <section>

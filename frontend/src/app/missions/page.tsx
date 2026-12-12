@@ -159,11 +159,6 @@ function Proof({ mission, onResult }: { mission: Mission; onResult: (r: Validati
   );
 }
 
-const TYPE_LABEL: Record<Mission["type"], { ro: string; en: string }> = {
-  comment: { ro: "comentariu", en: "comment" }, repost: { ro: "repostare", en: "repost" }, sound: { ro: "sunet", en: "sound" },
-  ticket: { ro: "bilet", en: "ticket" }, photo: { ro: "poză", en: "photo" }, follow: { ro: "urmărire", en: "follow" },
-};
-
 function Locked({ type }: { type: Mission["type"] }) {
   const s = useStore();
   const a = missionAccess(type, s.account);
@@ -215,12 +210,6 @@ export default function Missions() {
         <p data-reveal className="label mt-3 text-dim">{s.t("missions_sub")}</p>
       </Reveal>
 
-      <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-magenta p-4">
-        <span className="label text-magenta">★ {s.t("aom")}</span>
-        <span className="display neon-soft text-3xl">{artistById(s.artistOfMonth)?.name}</span>
-        <span className="text-sm text-dim">{s.t("aom_rules")}</span>
-      </div>
-
       {!s.account && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-line p-4">
           <p className="text-sm text-dim">{s.lang === "ro"
@@ -241,7 +230,7 @@ export default function Missions() {
                 className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
                 <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                 <span>
-                  <span className="label block text-dim">{a?.name} · {s.p(TYPE_LABEL[m.type])}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
+                  <span className="label block text-dim">{a?.name} · {m.type}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
                   <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
