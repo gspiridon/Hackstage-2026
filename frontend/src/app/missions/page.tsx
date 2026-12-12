@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useStore, ME } from "@/lib/store";
 import { artistById } from "@/lib/mock";
@@ -8,6 +9,7 @@ import { Reveal } from "@/components/motion";
 import { Stamp } from "@/components/Stamp";
 import { burst } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
+import { accessMessage, missionAccess, platformNames } from "@/lib/social";
 import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
@@ -134,6 +136,21 @@ function Verdict({ r }: { r: ValidationResult }) {
   );
 }
 
+function Locked({ type }: { type: Mission["type"] }) {
+  const s = useStore();
+  const a = missionAccess(type, s.account);
+  if (a.ok) return null;
+  return (
+    <div className="border border-magenta/60 bg-magenta/10 p-4">
+      <p className="label mb-1 text-magenta">🔒 {s.lang === "ro" ? "Nu poate fi verificată încă" : "Can't be verified yet"}</p>
+      <p className="text-sm">{s.p(accessMessage(a))}</p>
+      <Link href="/account" className="btn btn-hot mt-3 inline-block text-xs">
+        {a.why === "login" ? (s.lang === "ro" ? "Intră / Cont nou" : "Log in / Sign up") : (s.lang === "ro" ? "Setările contului" : "Account settings")} →
+      </Link>
+    </div>
+  );
+}
+
 export default function Missions() {
   const s = useStore();
   const [open, setOpen] = useState<string | null>(s.missions[0]?.id ?? null);
@@ -170,17 +187,27 @@ export default function Missions() {
         <p data-reveal className="label mt-3 text-dim">{s.t("missions_sub")}</p>
       </Reveal>
 
+      {!s.account && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-line p-4">
+          <p className="text-sm text-dim">{s.lang === "ro"
+            ? "Intră în cont și leagă-ți TikTok, Instagram, Facebook sau YouTube ca să deblochezi toate misiunile."
+            : "Log in and link TikTok, Instagram, Facebook or YouTube to unlock every mission."}</p>
+          <Link href="/account" className="btn btn-hot text-xs">{s.lang === "ro" ? "Intră / Cont nou" : "Log in / Sign up"} →</Link>
+        </div>
+      )}
+
       <ul className="border-t border-line">
         {s.missions.map((m, i) => {
           const a = artistById(m.artistId);
           const isOpen = open === m.id;
+          const access = missionAccess(m.type, s.account);
           return (
             <li key={m.id} className="border-b border-line">
               <button onClick={() => setOpen(isOpen ? null : m.id)}
                 className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
                 <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                 <span>
-                  <span className="label block text-dim">{a?.name} · {m.type}</span>
+                  <span className="label block text-dim">{a?.name} · {m.type}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
                   <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
@@ -192,7 +219,7 @@ export default function Missions() {
                 <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
                   <div className="space-y-4">
                     <p className="text-dim">{s.p(m.description)}</p>
-                    <MissionForm mission={m} onResult={(r) => onResult(m.id, r)} />
+                    {access.ok ? <MissionForm mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
                   </div>
                   {last?.missionId === m.id && <Verdict r={last.r} />}
                 </div>

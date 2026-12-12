@@ -66,9 +66,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Clock />
             <span>{s.t("season")} {String(season.number).padStart(2, "0")} · {s.t("week")} {season.week}/4</span>
           </div>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             {!isAdmin && (
-              <Link href="/profile" className="relative flex items-center gap-3 sm:gap-5" aria-label="XP and FanCoins">
+              <Link href="/profile" className="relative flex items-center gap-2 sm:gap-5" aria-label="XP and FanCoins">
                 <span className="flex items-baseline gap-1">
                   <Counter value={s.xp} className="display neon-soft text-xl sm:text-4xl" />
                   <span className="label text-magenta">XP</span>
@@ -80,14 +80,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <AwardPop />
               </Link>
             )}
+            {!isAdmin && (
+              <Link href="/account" aria-label={s.account ? `@${s.account.username}` : "Log in"} data-cursor={s.account ? "cont" : "login"}
+                className={`label max-w-[9rem] truncate whitespace-nowrap border px-2 py-1 ${s.account ? "border-magenta text-magenta" : "border-line hover:border-paper"}`}>
+                <span className="hidden sm:inline">{s.account ? `@${s.account.username}` : s.lang === "ro" ? "Intră" : "Log in"}</span>
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" fill="currentColor"><circle cx="8" cy="5" r="3" /><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" /></svg>
+              </Link>
+            )}
             <button
               onClick={() => s.patch({ lang: s.lang === "ro" ? "en" : "ro" })}
               className="label whitespace-nowrap border border-line px-2 py-1 hover:border-paper"
               aria-label="Change language"
             >
-              <span className={s.lang === "ro" ? "text-magenta" : "text-dim"}>RO</span>
-              <span className="text-dim"> / </span>
-              <span className={s.lang === "en" ? "text-magenta" : "text-dim"}>EN</span>
+              <span className="text-magenta sm:hidden">{s.lang.toUpperCase()}</span>
+              <span className="hidden sm:inline">
+                <span className={s.lang === "ro" ? "text-magenta" : "text-dim"}>RO</span>
+                <span className="text-dim"> / </span>
+                <span className={s.lang === "en" ? "text-magenta" : "text-dim"}>EN</span>
+              </span>
             </button>
             <button
               onClick={() => { setSoundEnabled(!s.soundOn); s.patch({ soundOn: !s.soundOn }); }}

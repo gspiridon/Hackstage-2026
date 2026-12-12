@@ -50,7 +50,7 @@ export default function Ranking() {
   }, [shownXp]);
 
   const myXp = shownXp ?? s.xp;
-  const rows = [...DEMO_FANS, { id: ME.id, name: ME.name, xp: myXp }].sort((a, b) => b.xp - a.xp);
+  const rows = [...DEMO_FANS, { id: ME.id, name: s.account?.username ?? ME.name, xp: myXp }].sort((a, b) => b.xp - a.xp);
   const myRank = rows.findIndex((r) => r.id === ME.id) + 1;
 
   return (

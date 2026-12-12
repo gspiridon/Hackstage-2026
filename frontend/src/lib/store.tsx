@@ -5,6 +5,7 @@ import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
 import { translate, pick, type DictKey } from "./i18n";
 import { setSoundEnabled } from "./sfx";
 import { fetchArtists } from "./api";
+import { hashPassword, type Account, type Socials } from "./social";
 import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
@@ -28,6 +29,10 @@ type State = {
   sessionArtist?: string;
   extraMissions: Mission[];
   mystery: MysteryWeek;
+  /** Logged-in fan (demo: kept in this browser only). */
+  account: Account | null;
+  /** Accounts registered on this device, so the demo can log out and back in. */
+  accounts: Account[];
 };
 
 const INITIAL: State = {
@@ -44,6 +49,8 @@ const INITIAL: State = {
   wins: 0,
   extraMissions: [],
   mystery: MYSTERY,
+  account: null,
+  accounts: [],
 };
 
 export const ME = { id: "me", name: "tu.fanstage" };
@@ -130,12 +137,43 @@ function useStoreValue() {
 
   const resetDemo = () => {
     localStorage.removeItem(KEY);
-    setState({ ...INITIAL, lang: state.lang });
+    // Keep the accounts: "reset" restarts the season demo, not the sign-up.
+    setState({ ...INITIAL, lang: state.lang, account: state.account, accounts: state.accounts });
+  };
+
+  /** Returns an error message key, or null on success. */
+  const register = async (username: string, email: string, pass: string, socials: Socials) => {
+    const e = email.trim().toLowerCase();
+    if (state.accounts.some((a) => a.email === e)) return "email_taken" as const;
+    if (state.accounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) return "user_taken" as const;
+    const acc: Account = { username, email: e, passHash: await hashPassword(pass), socials, createdAt: new Date().toISOString() };
+    patch((st) => ({ account: acc, accounts: [...st.accounts, acc] }));
+    return null;
+  };
+
+  const login = async (email: string, pass: string) => {
+    const e = email.trim().toLowerCase();
+    const h = await hashPassword(pass);
+    const acc = state.accounts.find((a) => a.email === e && a.passHash === h);
+    if (!acc) return "bad_login" as const;
+    patch({ account: acc });
+    return null;
+  };
+
+  const logout = () => patch({ account: null });
+
+  const saveSocials = (socials: Socials) => {
+    patch((st) => {
+      if (!st.account) return {};
+      const acc = { ...st.account, socials };
+      return { account: acc, accounts: st.accounts.map((a) => (a.email === acc.email ? acc : a)) };
+    });
   };
 
   return {
     ...state, ready, t, p, day, missions, level, award, give, patch,
     playedToday, markPlayed, submitGuess, resetDemo, artists,
+    register, login, logout, saveSocials,
   };
 }
 
