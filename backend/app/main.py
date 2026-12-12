@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import supabase
+from app.validation import router as validation_router
 
 app = FastAPI(
     title="Hackstage API",
@@ -20,6 +21,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+app.include_router(validation_router)
 
 
 @app.get("/")

@@ -1,0 +1,370 @@
+"""AI Mission Validator.
+
+POST /api/validate      checks a fan's proof for a mission and decides approved / pending / rejected.
+POST /api/admin/review  records the Global Records team's manual decision.
+GET  /api/ai-status     tells the frontend whether the AI model is active.
+
+Decision rules (same as frontend/API_CONTRACT.md):
+- comment: the LLM checks relevant / specific / spam / offensive, the server checks duplicates.
+  All good -> approved. Spam, offensive or duplicate -> rejected. Too vague -> rejected with a hint.
+  LLM error -> pending (manual review).
+- ticket: code valid and unused -> approved, otherwise rejected.
+- repost / sound / photo / follow: vision AI reads the screenshot, but it can't prove the post is
+  live, so the best result is pending. Reused screenshots (perceptual hash) are rejected.
+  No face recognition: the model is told never to identify people.
+
+Without OPENAI_API_KEY the same rules run with local heuristics, so the demo never breaks.
+Fan data sent to the model is limited to the proof itself: user ids are never sent and
+emails / phone numbers / @handles are masked first (hackathon rules art. 9.5, GDPR).
+
+State (previous comments, image hashes, used tickets, reviews) is kept in memory for the demo.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+import threading
+import uuid
+from typing import Literal, Optional
+
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+router = APIRouter(prefix="/api", tags=["validation"])
+
+MissionType = Literal["comment", "repost", "sound", "ticket", "photo", "follow"]
+Status = Literal["approved", "pending", "rejected"]
+
+
+# ---------- request / response shapes ----------
+
+class MissionContext(BaseModel):
+    """What the mission asks for. Sent by the frontend while missions still live in its mock data;
+    once missions are in Supabase the server should read these values from the missions table."""
+    title: str = ""
+    description: str = ""
+    artist: str = ""
+    xp: int = 0
+    coins: int = 0
+    multiplier: int = 1
+
+
+class ValidateRequest(BaseModel):
+    userId: str
+    missionId: str
+    missionType: MissionType
+    text: Optional[str] = None
+    imageDataUrl: Optional[str] = None
+    link: Optional[str] = None
+    code: Optional[str] = None
+    mission: MissionContext = Field(default_factory=MissionContext)
+
+
+class Text(BaseModel):
+    ro: str
+    en: str
+
+
+class Checks(BaseModel):
+    relevant: bool = True
+    specific: bool = True
+    spam: bool = False
+    offensive: bool = False
+    duplicate: bool = False
+
+
+class ValidationResult(BaseModel):
+    status: Status
+    reason: Text
+    xpAwarded: int = 0
+    coinsAwarded: int = 0
+    checks: Checks
+    submissionId: str = ""
+    aiUsed: bool = False
+
+
+class ReviewRequest(BaseModel):
+    submissionId: str
+    decision: Literal["approved", "rejected"]
+
+
+# ---------- in-memory demo state ----------
+
+_lock = threading.Lock()
+_comments: dict[str, list[str]] = {}          # missionId -> accepted comment texts (all fans)
+_image_hashes: dict[str, list] = {}           # missionId -> perceptual hashes of proofs
+_used_tickets: set[str] = set()
+_submissions: dict[str, dict] = {}            # submissionId -> {missionId, status}
+
+VALID_TICKETS = {"GR-2026-DEMO", "GR-2026-0001", "GR-2026-0002"}
+REUSABLE_TICKETS = {"GR-2026-DEMO"}           # so the live demo can be repeated
+SOCIAL_DOMAINS = ("tiktok.com", "instagram.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch")
+
+SPAM = re.compile(r"(follow\s*(me|back)|f4f|link in bio|http|www\.|giveaway|abonează-te|sub4sub)", re.I)
+OFFENSIVE = re.compile(r"\b(idiot|idioat|prost|proasta|proastă|stupid|jeg|hate)\b", re.I)
+
+
+# ---------- helpers ----------
+
+def _words(text: str) -> list[str]:
+    cleaned = re.sub(r"[^\w\s']", " ", text.lower())
+    return [w for w in cleaned.split() if len(w) > 1]
+
+
+def _similarity(a: str, b: str) -> float:
+    A, B = set(_words(a)), set(_words(b))
+    if not A or not B:
+        return 0.0
+    return len(A & B) / max(len(A), len(B))
+
+
+def _mask_personal_data(text: str) -> str:
+    text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[email]", text)
+    text = re.sub(r"\+?\d[\d\s().-]{7,}\d", "[telefon]", text)
+    return re.sub(r"@\w{2,}", "@[cont]", text)
+
+
+def _points(req: ValidateRequest) -> tuple[int, int]:
+    m = req.mission
+    return m.xp * max(1, m.multiplier), m.coins
+
+
+def _result(req: ValidateRequest, status: Status, ro: str, en: str, checks: Checks, ai: bool) -> ValidationResult:
+    xp, coins = _points(req) if status == "approved" else (0, 0)
+    sid = str(uuid.uuid4())
+    with _lock:
+        _submissions[sid] = {"missionId": req.missionId, "status": status}
+    return ValidationResult(
+        status=status, reason=Text(ro=ro, en=en), xpAwarded=xp, coinsAwarded=coins,
+        checks=checks, submissionId=sid, aiUsed=ai,
+    )
+
+
+def _model() -> str:
+    return os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+
+
+def _client():
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not key:
+        return None
+    from openai import OpenAI  # imported lazily so the server starts without the package configured
+    return OpenAI(api_key=key, timeout=25)
+
+
+def _ask_json(messages: list[dict]) -> Optional[dict]:
+    """One JSON-mode chat call. Returns None when there is no key or the call fails."""
+    client = _client()
+    if client is None:
+        return None
+    try:
+        resp = client.chat.completions.create(
+            model=_model(),
+            messages=messages,
+            temperature=0,
+            response_format={"type": "json_object"},
+        )
+        return json.loads(resp.choices[0].message.content or "{}")
+    except Exception as exc:  # network, quota, bad JSON: fall back to manual review
+        print(f"[validation] OpenAI call failed: {exc!r}")
+        return None
+
+
+# ---------- comment ----------
+
+COMMENT_PROMPT = """You check fan feedback for a music-label fan platform (Global Records, Romania).
+A fan was asked to give feedback about a specific release. Judge ONLY the comment text.
+
+Return JSON with exactly these keys:
+- "relevant": true if it talks about this music (the song, chorus, vocals, lyrics, beat, production, video, the artist's sound). Generic praise with no link to the music is not relevant.
+- "specific": true if it names at least one concrete aspect (e.g. chorus, drop, voice, lyrics, a moment) instead of only "nice"/"super"/"fire".
+- "spam": true for self-promotion, links, follow-for-follow, giveaways, copy-paste filler, emoji-only.
+- "offensive": true for insults, hate, harassment or slurs toward anyone. Negative but constructive criticism of the music is NOT offensive and stays valid.
+- "reason_ro": one short sentence in Romanian explaining the decision to the fan, friendly tone.
+- "reason_en": the same sentence in English.
+The comment may be in Romanian or English."""
+
+
+def _validate_comment(req: ValidateRequest) -> ValidationResult:
+    text = (req.text or "").strip()
+    with _lock:
+        previous = list(_comments.get(req.missionId, []))
+    duplicate = any(_similarity(p, text) > 0.8 for p in previous)
+    local_spam, local_off = bool(SPAM.search(text)), bool(OFFENSIVE.search(text))
+    wc = len(_words(text))
+
+    if not text:
+        return _result(req, "rejected", "Scrie un comentariu despre piesă.", "Write a comment about the track.",
+                       Checks(relevant=False, specific=False), False)
+
+    ai = _ask_json([
+        {"role": "system", "content": COMMENT_PROMPT},
+        {"role": "user", "content": json.dumps({
+            "release": req.mission.title, "artist": req.mission.artist,
+            "mission": req.mission.description, "comment": _mask_personal_data(text),
+        }, ensure_ascii=False)},
+    ])
+
+    if ai is None and _client() is not None:
+        return _result(req, "pending", "Verificarea automată nu a răspuns. Echipa verifică manual.",
+                       "Automatic check didn't answer. The team will review it.",
+                       Checks(duplicate=duplicate), False)
+
+    if ai is not None:
+        checks = Checks(
+            relevant=bool(ai.get("relevant")), specific=bool(ai.get("specific")),
+            spam=bool(ai.get("spam")) or local_spam, offensive=bool(ai.get("offensive")) or local_off,
+            duplicate=duplicate,
+        )
+        ai_ro, ai_en = str(ai.get("reason_ro", "")), str(ai.get("reason_en", ""))
+    else:
+        checks = Checks(relevant=wc >= 3, specific=wc >= 6, spam=local_spam, offensive=local_off, duplicate=duplicate)
+        ai_ro = ai_en = ""
+    used_ai = ai is not None
+
+    if checks.spam:
+        return _result(req, "rejected", ai_ro or "Arată ca spam. Spune ceva despre piesă.",
+                       ai_en or "Looks like spam. Say something about the track.", checks, used_ai)
+    if checks.offensive:
+        return _result(req, "rejected", ai_ro or "Limbaj ofensator. Critica e ok, jignirile nu.",
+                       ai_en or "Offensive language. Criticism is fine, insults aren't.", checks, used_ai)
+    if checks.duplicate:
+        return _result(req, "rejected", "Comentariul e aproape identic cu unul trimis deja.",
+                       "This comment is almost identical to one already sent.", checks, used_ai)
+    if not checks.relevant or not checks.specific:
+        return _result(req, "rejected",
+                       ai_ro or "Prea vag. Spune concret ce-ți place sau nu: refren, voce, instrumental.",
+                       ai_en or "Too vague. Say what you like or don't: chorus, vocals, production.", checks, used_ai)
+
+    with _lock:
+        _comments.setdefault(req.missionId, []).append(text)
+    return _result(req, "approved", ai_ro or "Feedback concret și relevant despre piesă.",
+                   ai_en or "Specific, relevant feedback about the track.", checks, used_ai)
+
+
+# ---------- ticket ----------
+
+def _validate_ticket(req: ValidateRequest) -> ValidationResult:
+    code = (req.code or "").strip().upper()
+    with _lock:
+        valid = code in VALID_TICKETS and (code in REUSABLE_TICKETS or code not in _used_tickets)
+        if valid and code not in REUSABLE_TICKETS:
+            _used_tickets.add(code)
+    if valid:
+        return _result(req, "approved", "Bilet valid. Ne vedem la concert!", "Valid ticket. See you at the show!",
+                       Checks(), False)
+    return _result(req, "rejected", "Codul nu există sau a fost deja folosit.",
+                   "This code doesn't exist or was already used.", Checks(relevant=False), False)
+
+
+# ---------- screenshots / photos ----------
+
+WHAT_TO_SEE = {
+    "repost": "a screenshot showing the fan reposted or shared the official post about this release",
+    "sound": "a screenshot of a TikTok or Instagram Reel that uses this song as its sound",
+    "follow": "a screenshot of the artist's social profile showing it is followed (Following / Urmărești)",
+    "photo": "a photo taken at a concert or meeting with the artist. Do NOT identify or recognise any person",
+}
+
+IMAGE_PROMPT = """You check proof screenshots for a music fan platform (Global Records, Romania).
+Never identify, name or recognise real people from their faces. Judge only what is visibly shown
+(app interface, text on screen, stage, venue). Return JSON with exactly these keys:
+- "matches": true if the image plausibly shows what the mission asks for.
+- "offensive": true if the image is sexual, violent, hateful or otherwise inappropriate.
+- "reason_ro": one short friendly sentence in Romanian for the fan.
+- "reason_en": the same sentence in English."""
+
+
+def _decode_image(data_url: str):
+    try:
+        from PIL import Image
+        payload = data_url.split(",", 1)[1] if "," in data_url else data_url
+        return Image.open(io.BytesIO(base64.b64decode(payload))).convert("RGB")
+    except Exception:
+        return None
+
+
+def _validate_image(req: ValidateRequest) -> ValidationResult:
+    if not req.imageDataUrl:
+        return _result(req, "rejected", "Încarcă un screenshot sau o poză ca dovadă.",
+                       "Upload a screenshot or photo as proof.", Checks(relevant=False), False)
+
+    link_ok = True
+    if req.link:
+        link_ok = any(d in req.link.lower() for d in SOCIAL_DOMAINS)
+    if not link_ok:
+        return _result(req, "rejected", "Linkul trebuie să fie de pe TikTok, Instagram, YouTube sau Facebook.",
+                       "The link must be from TikTok, Instagram, YouTube or Facebook.", Checks(relevant=False), False)
+
+    # Same screenshot sent again (even resized or recompressed) -> duplicate.
+    img = _decode_image(req.imageDataUrl)
+    if img is None:
+        return _result(req, "rejected", "Imaginea nu a putut fi citită. Încearcă alt fișier.",
+                       "The image couldn't be read. Try another file.", Checks(relevant=False), False)
+    import imagehash
+    h = imagehash.phash(img)
+    with _lock:
+        seen = _image_hashes.setdefault(req.missionId, [])
+        duplicate = any(h - old <= 6 for old in seen)
+        if not duplicate:
+            seen.append(h)
+    if duplicate:
+        return _result(req, "rejected", "Această imagine a mai fost trimisă pentru misiune.",
+                       "This image was already sent for this mission.", Checks(duplicate=True), False)
+
+    ai = _ask_json([
+        {"role": "system", "content": IMAGE_PROMPT},
+        {"role": "user", "content": [
+            {"type": "text", "text": json.dumps({
+                "mission": req.mission.title, "artist": req.mission.artist,
+                "expected": WHAT_TO_SEE.get(req.missionType, "proof for the mission"),
+                "link_given": bool(req.link),
+            }, ensure_ascii=False)},
+            {"type": "image_url", "image_url": {"url": req.imageDataUrl, "detail": "low"}},
+        ]},
+    ])
+
+    if ai is None:
+        return _result(req, "pending", "Dovada a fost primită. Echipa Global Records o confirmă.",
+                       "Proof received. The Global Records team will confirm it.", Checks(), False)
+    if ai.get("offensive"):
+        return _result(req, "rejected", str(ai.get("reason_ro") or "Imagine nepotrivită."),
+                       str(ai.get("reason_en") or "Inappropriate image."), Checks(offensive=True), True)
+    if not ai.get("matches"):
+        return _result(req, "rejected",
+                       str(ai.get("reason_ro") or "Imaginea nu arată ce cere misiunea."),
+                       str(ai.get("reason_en") or "The image doesn't show what the mission asks for."),
+                       Checks(relevant=False), True)
+    # Looks right, but a screenshot can't prove the post is live: a human confirms.
+    return _result(req, "pending",
+                   (str(ai.get("reason_ro") or "Dovada arată corect.")) + " Echipa confirmă și primești XP.",
+                   (str(ai.get("reason_en") or "The proof looks right.")) + " The team confirms, then you get XP.",
+                   Checks(), True)
+
+
+# ---------- routes ----------
+
+@router.post("/validate", response_model=ValidationResult)
+def validate(req: ValidateRequest) -> ValidationResult:
+    if req.missionType == "comment":
+        return _validate_comment(req)
+    if req.missionType == "ticket":
+        return _validate_ticket(req)
+    return _validate_image(req)
+
+
+@router.post("/admin/review")
+def review(req: ReviewRequest) -> dict:
+    with _lock:
+        if req.submissionId in _submissions:
+            _submissions[req.submissionId]["status"] = req.decision
+    return {"ok": True}
+
+
+@router.get("/ai-status")
+def ai_status() -> dict:
+    return {"ai": _client() is not None, "model": _model() if _client() is not None else None}
