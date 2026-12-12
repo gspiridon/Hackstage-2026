@@ -32,21 +32,33 @@ export type ValidateInput = {
 
 const OK_CHECKS = { relevant: true, specific: true, spam: false, offensive: false, duplicate: false };
 
+// While the backend is connected but an endpoint isn't built yet (404, network error),
+// the demo falls back to the local rules instead of breaking.
 export async function validateSubmission(input: ValidateInput): Promise<ValidationResult> {
   if (!USE_MOCK) {
     const { mission, userId, text, imageDataUrl, link, code } = input;
-    return post<ValidationResult>("/api/validate", {
-      userId, text, imageDataUrl, link, code,
-      missionId: mission.id,
-      missionType: mission.type,
-    });
+    try {
+      return await post<ValidationResult>("/api/validate", {
+        userId, text, imageDataUrl, link, code,
+        missionId: mission.id,
+        missionType: mission.type,
+      });
+    } catch (e) {
+      console.warn("POST /api/validate unavailable, using demo rules:", e);
+    }
   }
   await wait(1400);
   return mockValidate(input);
 }
 
 export async function reviewSubmission(submissionId: string, decision: "approved" | "rejected") {
-  if (!USE_MOCK) return post<{ ok: boolean }>("/api/admin/review", { submissionId, decision });
+  if (!USE_MOCK) {
+    try {
+      return await post<{ ok: boolean }>("/api/admin/review", { submissionId, decision });
+    } catch (e) {
+      console.warn("POST /api/admin/review unavailable, using demo rules:", e);
+    }
+  }
   await wait(300);
   return { ok: true };
 }
