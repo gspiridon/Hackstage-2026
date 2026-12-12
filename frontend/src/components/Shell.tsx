@@ -8,6 +8,7 @@ import { seasonInfo } from "@/lib/season";
 import { USE_MOCK } from "@/lib/api";
 import type { DictKey } from "@/lib/i18n";
 import { Counter } from "./motion";
+import { AwardPop } from "./AwardPop";
 
 const FAN_NAV: { href: string; key: DictKey; short: string }[] = [
   { href: "/", key: "nav_discover", short: "01" },
@@ -55,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <Link href={isAdmin ? "/admin" : "/"} className="display text-2xl leading-none text-paper">
+          <Link href={isAdmin ? "/admin" : "/"} className="display shrink-0 text-xl leading-none text-paper sm:text-2xl">
             Fan<span className="text-magenta">/</span>Stage
           </Link>
           <div className="label hidden gap-4 text-dim lg:flex">
@@ -64,21 +65,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="ml-auto flex items-center gap-3">
             {!isAdmin && (
-              <div className="label flex flex-col gap-0 sm:flex-row sm:gap-3">
-                <span><span className="text-dim">XP </span><Counter value={s.xp} /></span>
-                <span><span className="text-dim">FC </span><Counter value={s.coins} /></span>
-              </div>
+              <Link href="/profile" className="relative flex items-center gap-3 sm:gap-5" aria-label="XP and FanCoins">
+                <span className="flex items-baseline gap-1">
+                  <Counter value={s.xp} className="display text-xl text-magenta sm:text-4xl" />
+                  <span className="label text-magenta">XP</span>
+                </span>
+                <span className="flex items-baseline gap-1">
+                  <Counter value={s.coins} className="display text-xl text-paper sm:text-4xl" />
+                  <span className="label text-dim">FC</span>
+                </span>
+                <AwardPop />
+              </Link>
             )}
             <button
               onClick={() => s.patch({ lang: s.lang === "ro" ? "en" : "ro" })}
-              className="label border border-line px-2 py-1 hover:border-paper"
+              className="label whitespace-nowrap border border-line px-2 py-1 hover:border-paper"
               aria-label="Change language"
             >
               <span className={s.lang === "ro" ? "text-magenta" : "text-dim"}>RO</span>
               <span className="text-dim"> / </span>
               <span className={s.lang === "en" ? "text-magenta" : "text-dim"}>EN</span>
             </button>
-            <button onClick={switchRole} className="label border border-line px-2 py-1 hover:border-paper">
+            <button onClick={switchRole} className="label whitespace-nowrap border border-line px-2 py-1 hover:border-paper">
               <span className="hidden sm:inline">{!isAdmin ? s.t("role_admin") : s.t("role_fan")}</span>
               <span className="sm:hidden">{!isAdmin ? "GR" : "FAN"}</span> ↗
             </button>

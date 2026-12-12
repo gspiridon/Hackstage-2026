@@ -50,7 +50,7 @@ export function Counter({ value, className }: { value: number; className?: strin
       ease: "power2.out",
       onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString("en-US"); },
     });
-    gsap.fromTo(el, { color: "#ff2e93" }, { color: "inherit", duration: 1.6, delay: 0.4 });
+    gsap.fromTo(el, { scale: 1.35, display: "inline-block" }, { scale: 1, duration: 0.9, ease: "elastic.out(1, 0.4)" });
     return () => { tw.kill(); };
   }, [value]);
   return <span ref={ref} className={className}>{value.toLocaleString("en-US")}</span>;

@@ -7,6 +7,8 @@ import { ARTISTS, RELEASES, GUESS_XP, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import { Marquee } from "@/components/Marquee";
 import { ArtistPoster } from "@/components/ArtistTile";
+import { VinylHero } from "@/components/VinylHero";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 const DAYS = {
   ro: ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"],
@@ -137,35 +139,39 @@ export default function Discover() {
 
   return (
     <div className="space-y-12">
+      <VinylHero />
       <Mystery />
 
       <div className="-mx-4">
         <Marquee items={["New release", "Rising stars", "2X XP", "Season 03", "Global Records"]} />
       </div>
 
+      <ScrollReveal>
       <section>
         <div className="mb-4 flex items-end justify-between gap-4 border-b border-line pb-3">
-          <h2 className="display text-5xl md:text-7xl">{s.t("rising")}</h2>
+          <h2 data-sr className="display text-5xl md:text-7xl">{s.t("rising")}</h2>
           <p className="label max-w-xs text-right text-dim">{s.t("rising_sub")}</p>
         </div>
         <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
           {rising.map((a, i) => (
-            <Link key={a.id} href="/missions" className="group relative bg-ink">
-              <ArtistPoster artist={a} index={i} className="transition-colors group-hover:bg-magenta-deep" />
+            <Link data-sr key={a.id} href="/missions" className="group relative overflow-hidden bg-ink">
+              <ArtistPoster artist={a} index={i} className="transition-[transform,background-color] duration-500 ease-out group-hover:-rotate-2 group-hover:scale-105 group-hover:bg-magenta-deep" />
               <span className="label absolute bottom-3 right-3 bg-magenta px-2 py-1 text-ink">{s.t("double_xp")}</span>
               <p className="p-3 text-sm text-dim">{s.p(a.bio)}</p>
             </Link>
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
+      <ScrollReveal>
       <section>
-        <h2 className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("releases")}</h2>
+        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("releases")}</h2>
         <ul>
           {RELEASES.map((r, i) => {
             const a = artistById(r.artistId)!;
             return (
-              <li key={r.id}>
+              <li data-sr key={r.id}>
                 <Link href="/missions" className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 border-b border-line py-4 hover:bg-ink-2">
                   <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                   <span>
@@ -179,17 +185,20 @@ export default function Discover() {
           })}
         </ul>
       </section>
+      </ScrollReveal>
 
+      <ScrollReveal>
       <section>
-        <h2 className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("roster")}</h2>
+        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl">{s.t("roster")}</h2>
         <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
           {roster.map((a, i) => (
-            <div key={a.id} className="bg-ink">
-              <ArtistPoster artist={a} index={i} />
+            <div data-sr key={a.id} className="group overflow-hidden bg-ink">
+              <ArtistPoster artist={a} index={i} className="transition-[transform,background-color] duration-500 ease-out group-hover:scale-105 group-hover:bg-magenta-deep" />
             </div>
           ))}
         </div>
       </section>
+      </ScrollReveal>
     </div>
   );
 }

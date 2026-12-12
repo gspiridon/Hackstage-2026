@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fan/Stage · frontend
 
-## Getting Started
+Platformă de descoperire muzicală pentru Global Records: fanii descoperă artiști emergenți,
+joacă mini-jocuri, trimit dovezi de promovare verificate de AI, urcă în clasamentul sezonului
+și câștigă experiențe (backstage, studio, colaborări propuse).
 
-First, run the development server:
+## Pornire
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fără backend, aplicația merge pe date mock locale (bara de jos arată „Mod demo”).
+Pentru a o lega de API-ul FastAPI din `backend/`, creează `frontend/.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Contractul de date: [API_CONTRACT.md](API_CONTRACT.md).
 
-## Learn More
+## Ecrane
 
-To learn more about Next.js, take a look at the following resources:
+| Fan | Global Records (admin) |
+|---|---|
+| `/` Discover: vinil 3D, artistul misterios, Rising Stars | `/admin` Verificare manuală |
+| `/play` Mini-jocuri | `/admin/create` Misiuni și indicii |
+| `/missions` Misiuni + verdict AI | `/admin/insights` Fan Insights |
+| `/ranking` Clasamentul sezonului | |
+| `/shop` FanCoins | |
+| `/profile` Nivel, badge-uri, premii pe victorii | |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Butonul RO/EN schimbă limba, butonul Global Records ↗ trece în modul admin.
+Pe Discover, butoanele „Zi demo” simulează zilele săptămânii pentru indicii; pe Profil,
+„Demo: setează victoriile” arată premiile pentru 1 și 2 victorii.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tehnologii
 
-## Deploy on Vercel
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP (+ ScrollTrigger), Three.js
+(vinilul 3D, construit procedural, fără modele sau video), Web Audio API (sunet generat live).
+Fonturi Google: Anton, Space Grotesk, Space Mono.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Date și materiale
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Numele artiștilor Global Records sunt folosite conform art. 9 din regulamentul HACKSTAGE 2026.
+- Fanii, comentariile, clasamentul, artiștii „Rising Stars”, titlurile pieselor demo și versurile
+  din mini-jocuri sunt fictive (art. 9.5). Pozele oficiale se pun în `imageUrl` în `src/lib/mock.ts`.
+
+## Utilizarea AI (art. 5.2)
+
+- Codul frontend-ului a fost scris cu asistența Claude (Anthropic), prin Claude Code.
+- Verificarea misiunilor din modul demo (`src/lib/api.ts`) e o simulare cu reguli locale;
+  verificarea reală cu AI e implementată în backend.
