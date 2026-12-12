@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import supabase
 from app.validation import router as validation_router
 from app.links import router as links_router
+from app.tiktok import router as tiktok_router
 
 app = FastAPI(
     title="Hackstage API",
@@ -25,6 +26,7 @@ app.add_middleware(
 
 app.include_router(validation_router)
 app.include_router(links_router)
+app.include_router(tiktok_router)
 
 
 @app.get("/")

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore, ME } from "@/lib/store";
 import { GR_ARTISTS, artistById } from "@/lib/mock";
 import { SONGS } from "@/lib/games";
@@ -16,6 +16,7 @@ import { accessMessage, missionAccess, platformNames } from "@/lib/social";
 import { AUTO_RULES } from "@/lib/official";
 import { AutoVerify } from "@/components/AutoVerify";
 import { LinkProof } from "@/components/LinkProof";
+import { TikTokProof } from "@/components/TikTokProof";
 import { readImage } from "@/lib/image";
 import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
@@ -130,13 +131,15 @@ function Verdict({ r }: { r: ValidationResult }) {
 function Proof({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
   const s = useStore();
   const ro = s.lang === "ro";
-  // Comment: only a link to the fan's YouTube comment. Social missions: automatic, link, screenshot.
+  // Comment: only a link to the fan's YouTube comment. Videos (sound, repost): TikTok login first.
+  // Other social missions: automatic, link, screenshot.
   const tabs = mission.type === "follow" ? (["auto", "manual"] as const)
+    : TIKTOK_TYPES.includes(mission.type) ? (["tiktok", "link", "manual"] as const)
     : AUTO_RULES[mission.type] ? (["auto", "link", "manual"] as const) : null;
   const [tab, setTab] = useState<string>(tabs?.[0] ?? "manual");
   if (mission.type === "comment") return <LinkProof mission={mission} onResult={onResult} />;
   if (!tabs) return <MissionForm mission={mission} onResult={onResult} />;
-  const label = (t: string) => (t === "auto" ? (ro ? "Automat" : "Automatic") : t === "link" ? "Link" : "Screenshot");
+  const label = (t: string) => (t === "tiktok" ? "TikTok" : t === "auto" ? (ro ? "Automat" : "Automatic") : t === "link" ? "Link" : "Screenshot");
   return (
     <div className="space-y-4">
       <div className="flex border-b border-line" role="tablist">
@@ -147,13 +150,16 @@ function Proof({ mission, onResult }: { mission: Mission; onResult: (r: Validati
           </button>
         ))}
       </div>
-      {tab === "auto" ? <AutoVerify mission={mission} onResult={onResult} />
+      {tab === "tiktok" ? <TikTokProof mission={mission} onResult={onResult} />
+        : tab === "auto" ? <AutoVerify mission={mission} onResult={onResult} />
         : tab === "link" ? <LinkProof mission={mission} onResult={onResult} />
         : <MissionForm mission={mission} onResult={onResult} />}
     </div>
   );
 }
 
+/** Missions proved by a video the fan posts: on TikTok we read it through the fan's own TikTok login. */
+const TIKTOK_TYPES: Mission["type"][] = ["sound", "repost"];
 const NEEDS_SONG: Mission["type"][] = ["comment", "repost", "sound"];
 const ARTISTS_AZ = [...GR_ARTISTS].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -298,6 +304,11 @@ function MissionList({ missions, open, setOpen, last, onResult }: {
 export default function Missions() {
   const s = useStore();
   const [open, setOpen] = useState<string | null>(s.missions[0]?.id ?? null);
+  // Back from TikTok's login page: reopen the mission the fan was on.
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("m");
+    if (m) queueMicrotask(() => setOpen(m));
+  }, []);
   const [last, setLast] = useState<{ missionId: string; r: ValidationResult } | null>(null);
   const [stamp, setStamp] = useState<ValidationResult | null>(null);
 

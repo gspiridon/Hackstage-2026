@@ -30,6 +30,7 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
     e.preventDefault();
     if (!url.trim()) return setError(ro ? "Lipește linkul." : "Paste the link.");
     if (isComment && !youtube) return setError(ro ? "La comentarii verificăm doar linkuri de YouTube." : "For comments we only check YouTube links.");
+    if (/tiktok\.com/i.test(url)) return setError(ro ? "Pentru TikTok folosește fila TikTok: te conectezi cu contul tău și găsim clipul singuri." : "For TikTok use the TikTok tab: connect your account and we find the video ourselves.");
     setBusy(true); setError(""); setInfo(null);
     try {
       const { link, ...result } = await checkLink({ mission, url: url.trim(), handles, imageDataUrl: image });
@@ -55,14 +56,14 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
         {isComment
           ? ro ? "Ai comentat la un clip YouTube al artistului? Apasă pe data comentariului tău și copiază linkul (conține „&lc=”)."
             : "Commented on the artist's YouTube video? Tap your comment's date and copy the link (it contains “&lc=”)."
-          : ro ? "Lipește linkul clipului sau al postării tale de pe TikTok, YouTube, Instagram sau Facebook."
-            : "Paste the link to your TikTok, YouTube, Instagram or Facebook video or post."}
+          : ro ? "Lipește linkul clipului sau al postării tale de pe YouTube, Instagram sau Facebook."
+            : "Paste the link to your YouTube, Instagram or Facebook video or post."}
       </p>
-      <input className="field" value={url} inputMode="url" placeholder={isComment ? "https://www.youtube.com/watch?v=…&lc=…" : "https://www.tiktok.com/@…/video/…"}
+      <input className="field" value={url} inputMode="url" placeholder={isComment ? "https://www.youtube.com/watch?v=…&lc=…" : "https://www.youtube.com/shorts/…"}
         onChange={(e) => { setUrl(e.target.value); setError(""); }} />
       <ul className="label space-y-1 text-dim">
         <li>▸ YouTube: {ro ? "citim clipul sau comentariul și verificăm că e al tău" : "we read the video or comment and check it's yours"}</li>
-        {!isComment && <li>▸ TikTok: {ro ? "verificăm că linkul e de pe contul tău legat; restul, din screenshot" : "we check the link is from your linked account; the rest from the screenshot"}</li>}
+        {!isComment && <li>▸ TikTok: {ro ? "în fila TikTok, cu conectarea contului tău" : "in the TikTok tab, by connecting your account"}</li>}
         {!isComment && <li>▸ Instagram / Facebook: {ro ? "screenshot + AI, apoi echipa" : "screenshot + AI, then the team"}</li>}
       </ul>
       {!isComment && !youtube && (
