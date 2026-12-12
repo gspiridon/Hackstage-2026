@@ -1,10 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
+import { MISSIONS, MYSTERY, GUESS_XP, artistById, GR_ARTISTS } from "./mock";
 import { translate, pick, type DictKey } from "./i18n";
 import { setSoundEnabled } from "./sfx";
-import { fetchArtists } from "./api";
 import { hashPassword, type Account, type Socials } from "./social";
 import type { OfficialEvent } from "./official";
 import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
@@ -30,6 +29,11 @@ type State = {
   sessionArtist?: string;
   extraMissions: Mission[];
   mystery: MysteryWeek;
+  /**
+   * Artist of the month: the only artist whose missions give double XP, and only once announced.
+   * Before that the fans see a teaser with the announcement date.
+   */
+  monthArtist: { artistId: string; announced: boolean; announceOn: string };
   /** Logged-in fan (demo: kept in this browser only). */
   account: Account | null;
   /** Accounts registered on this device, so the demo can log out and back in. */
@@ -54,6 +58,7 @@ const INITIAL: State = {
   wins: 0,
   extraMissions: [],
   mystery: MYSTERY,
+  monthArtist: { artistId: "the-motans", announced: false, announceOn: "2026-12-15" },
   account: null,
   accounts: [],
   simFeed: [],
@@ -73,14 +78,8 @@ function useStoreValue() {
   const [state, setState] = useState<State>(INITIAL);
   const [ready, setReady] = useState(false);
   const [award, setAward] = useState<Award | null>(null);
-  // Demo artists until the backend answers (GET /artists); they stay if it is unreachable.
-  const [artists, setArtists] = useState<Artist[]>(ARTISTS);
-
-  useEffect(() => {
-    let alive = true;
-    fetchArtists().then((list) => { if (alive && list) setArtists(list); });
-    return () => { alive = false; };
-  }, []);
+  // Discover shows the Global Records roster (globalrecords.com/our-artists), not the database rows.
+  const artists: Artist[] = GR_ARTISTS;
 
   useEffect(() => {
     try {
@@ -121,7 +120,14 @@ function useStoreValue() {
   const p = useCallback((x: Text) => pick(lang, x), [lang]);
 
   const day = state.demoDay ?? realWeekday();
-  const missions = useMemo(() => [...state.extraMissions, ...MISSIONS], [state.extraMissions]);
+  const aom = state.monthArtist;
+  const missions = useMemo(
+    () => [...state.extraMissions, ...MISSIONS].map((m) => ({
+      ...m,
+      multiplier: (aom.announced && m.artistId === aom.artistId ? 2 : 1) as 1 | 2,
+    })),
+    [state.extraMissions, aom.announced, aom.artistId],
+  );
   const level = Math.floor(state.xp / 1000) + 1;
 
   const playedToday = (g: GameId) => state.gamesPlayed[g] === today();

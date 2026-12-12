@@ -148,7 +148,7 @@ export default function Discover() {
       <Mystery />
 
       <div className="-mx-4">
-        <Marquee items={["New release", "Rising stars", "2X XP", "Season 03", "Global Records"]} />
+        <Marquee items={["New release", "Rising stars", "Artist of the month", "Season 03", "Global Records"]} />
       </div>
 
       <ArtistScan />

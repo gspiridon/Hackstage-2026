@@ -54,7 +54,8 @@ const dict = {
   // Missions
   missions_title: { ro: "Misiuni", en: "Missions" },
   missions_sub: { ro: "Promovează artiștii, trimite dovada, iar AI-ul o verifică.", en: "Promote artists, send proof, and the AI checks it." },
-  double_xp: { ro: "2X XP", en: "2X XP" },
+  double_xp: { ro: "★ Artistul lunii · 2X XP", en: "★ Artist of the month · 2X XP" },
+  aom: { ro: "Artistul lunii", en: "Artist of the month" },
   open: { ro: "Deschide", en: "Open" },
   your_comment: { ro: "Comentariul tău", en: "Your comment" },
   comment_ph: { ro: "Îmi place cum intră refrenul după strofa a doua...", en: "I love how the chorus kicks in after the second verse..." },

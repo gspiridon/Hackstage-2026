@@ -210,6 +210,24 @@ export default function Missions() {
         <p data-reveal className="label mt-3 text-dim">{s.t("missions_sub")}</p>
       </Reveal>
 
+      {s.monthArtist.announced ? (
+        <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-magenta p-4">
+          <span className="label text-magenta">★ {s.t("aom")}</span>
+          <span className="display neon-soft text-3xl">{artistById(s.monthArtist.artistId)?.name}</span>
+          <span className="text-sm text-dim">{s.lang === "ro" ? "XP dublu la toate misiunile lui, toată luna." : "Double XP on all their missions, all month."}</span>
+        </div>
+      ) : (
+        <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-dashed border-line p-4">
+          <span className="label text-magenta">★ {s.t("aom")}</span>
+          <span className="display text-3xl">???</span>
+          <span className="text-sm text-dim">
+            {s.lang === "ro"
+              ? `Se anunță pe ${new Date(s.monthArtist.announceOn).toLocaleDateString("ro-RO", { day: "numeric", month: "long" })}. Misiunile lui vor da XP dublu.`
+              : `Announced on ${new Date(s.monthArtist.announceOn).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. Their missions will give double XP.`}
+          </span>
+        </div>
+      )}
+
       {!s.account && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-line p-4">
           <p className="text-sm text-dim">{s.lang === "ro"

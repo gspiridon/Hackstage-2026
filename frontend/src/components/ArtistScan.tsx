@@ -4,7 +4,7 @@
 // framed like a scanner HUD (fps, date, timer, counter) with a pixel-dissolve on change.
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useStore } from "@/lib/store";
 import type { Artist } from "@/lib/types";
@@ -12,7 +12,6 @@ import { reducedMotion } from "./motion";
 import { Scramble } from "./Scramble";
 import { sfx } from "@/lib/sfx";
 
-type Filter = "all" | "rising" | "roster";
 const CELLS = 48; // 6 x 8 dissolve grid on the active card
 
 // Three silhouette variants so the placeholder portraits don't all look the same.
@@ -49,12 +48,8 @@ function Portrait({ artist, i }: { artist: Artist; i: number }) {
 
 export function ArtistScan() {
   const s = useStore();
-  const [filter, setFilter] = useState<Filter>("all");
-  const list = useMemo(() => {
-    const rising = s.artists.filter((a) => a.emerging);
-    const roster = s.artists.filter((a) => !a.emerging);
-    return filter === "rising" ? rising : filter === "roster" ? roster : [...rising, ...roster];
-  }, [s.artists, filter]);
+  const list = s.artists;
+  const aom = s.monthArtist.announced ? s.monthArtist.artistId : null;
   const n = list.length;
 
   const [active, setActive] = useState(0);
@@ -218,7 +213,6 @@ export function ArtistScan() {
   const today = new Date();
   const date = `[ ${String(today.getDate()).padStart(2, "0")} / ${String(today.getMonth() + 1).padStart(2, "0")} / ${String(today.getFullYear()).slice(2)} ]`;
   const ro = s.lang === "ro";
-  const FILTERS: [Filter, string][] = [["all", ro ? "Toți" : "All"], ["rising", "Rising"], ["roster", "Global Records"]];
 
   return (
     <section
@@ -251,12 +245,7 @@ export function ArtistScan() {
           <div data-noscan className="flex items-stretch overflow-hidden rounded-md border border-line bg-ink-2/80 text-[11px] backdrop-blur">
             <button onClick={() => step(-1)} aria-label={ro ? "Artistul anterior" : "Previous artist"} className="px-3 py-1.5 hover:bg-line">‹</button>
             <button onClick={() => step(1)} aria-label={ro ? "Artistul următor" : "Next artist"} className="border-r border-line px-3 py-1.5 hover:bg-line">›</button>
-            {FILTERS.map(([f, label]) => (
-              <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
-                className={`label px-3 py-1.5 ${filter === f ? "bg-magenta text-ink" : "hover:bg-line"}`}>
-                {label}
-              </button>
-            ))}
+            <span className="label px-3 py-1.5 text-paper/80">Global Records</span>
           </div>
           <h2 className="pointer-events-none mt-2 select-none text-center font-[family-name:var(--font-anton)] text-[clamp(2.6rem,9vw,7rem)] uppercase leading-[0.9] neon-outline">
             {ro ? "Scanează artiștii" : "Scan the artists"}
@@ -284,7 +273,7 @@ export function ArtistScan() {
               >
                 <Portrait artist={artist} i={i} />
                 <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.28)_0_1px,transparent_1px_3px)]" />
-                {artist.emerging && <span className="label absolute right-1.5 top-1.5 bg-magenta px-1.5 py-0.5 text-[9px] text-ink">2X XP</span>}
+                {artist.id === aom && <span className="label absolute right-1.5 top-1.5 bg-magenta px-1.5 py-0.5 text-[9px] text-ink">★ 2X XP</span>}
               </button>
             ))}
           </div>
@@ -304,9 +293,9 @@ export function ArtistScan() {
               <Scramble key={a.id} text={a.name} hover={false} />
             </p>
             <p className="label flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-paper/80">
-              <span>[ {a.genre} ]</span>
-              <span>[ {a.emerging ? (ro ? "Artist emergent" : "Emerging artist") : "Global Records"} ]</span>
-              {a.emerging && <span className="text-magenta">[ 2X XP ]</span>}
+              {a.genre && <span>[ {a.genre} ]</span>}
+              <span>[ Global Records ]</span>
+              {a.id === aom && <span className="text-magenta">[ ★ {ro ? "Artistul lunii" : "Artist of the month"} · 2X XP ]</span>}
             </p>
             <p className="max-w-md text-sm text-dim">{s.p(a.bio)}</p>
             <div className="flex gap-2">
