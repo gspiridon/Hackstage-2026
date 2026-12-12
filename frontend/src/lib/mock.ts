@@ -143,25 +143,26 @@ export const RELEASES: Release[] = [
   { id: "r4", artistId: "sava", title: "Low Light (demo)", date: "2026-12-02" },
 ];
 
+/** General missions: the fan picks the Global Records artist and song when sending proof. */
 export const MISSIONS: Mission[] = [
-  { id: "m1", artistId: "irina-rimes", type: "comment", multiplier: 1, xp: 30, coins: 10,
-    title: { ro: "Spune ce simți la «Acasă»", en: "Tell us how «Acasă» feels" },
-    description: { ro: "Ascultă «Acasă» de Irina Rimes și lasă un feedback concret: refren, voce, instrumental. Și criticile constructive sunt valide.", en: "Listen to «Acasă» by Irina Rimes and leave specific feedback: chorus, vocals, production. Constructive criticism counts too." } },
-  { id: "m2", artistId: "inna", type: "repost", multiplier: 1, xp: 40, coins: 15,
-    title: { ro: "Repostează «Up» (INNA & Sean Paul)", en: "Repost «Up» (INNA & Sean Paul)" },
-    description: { ro: "Distribuie postarea oficială a piesei și menționează artista. O găsim automat pe contul oficial; altfel încarci un screenshot.", en: "Share the track's official post and mention the artist. We find it on the official account; otherwise upload a screenshot." } },
-  { id: "m3", artistId: "carlas-dreams", type: "sound", multiplier: 1, xp: 120, coins: 40,
-    title: { ro: "Fă un clip pe «Sub pielea mea»", en: "Make a video to «Sub pielea mea»" },
-    description: { ro: "Fă un TikTok sau Reel original cu sunetul piesei Carla's Dreams. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with the Carla's Dreams track. We find it among your public videos, or you send the link and a screenshot." } },
-  { id: "m4", artistId: "alina-eremia", type: "ticket", multiplier: 1, xp: 200, coins: 60,
-    title: { ro: "Fii la concertul Alinei Eremia", en: "Be at Alina Eremia's show" },
+  { id: "m1", type: "comment", multiplier: 1, xp: 30, coins: 10,
+    title: { ro: "Spune ce simți despre o piesă", en: "Tell us how a song feels" },
+    description: { ro: "Alege o piesă Global Records, ascult-o și lasă un feedback concret: refren, voce, instrumental. Și criticile constructive sunt valide.", en: "Pick a Global Records song, listen and leave specific feedback: chorus, vocals, production. Constructive criticism counts too." } },
+  { id: "m2", type: "repost", multiplier: 1, xp: 40, coins: 15,
+    title: { ro: "Repostează o lansare", en: "Repost a release" },
+    description: { ro: "Distribuie postarea oficială a unei piese și menționează artistul. O găsim automat pe contul oficial; altfel încarci un screenshot.", en: "Share a song's official post and mention the artist. We find it on the official account; otherwise upload a screenshot." } },
+  { id: "m3", type: "sound", multiplier: 1, xp: 120, coins: 40,
+    title: { ro: "Fă un clip cu sunetul unei piese", en: "Make a video with a song's sound" },
+    description: { ro: "Fă un TikTok sau Reel original pe o piesă Global Records. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with a Global Records song. We find it among your public videos, or you send the link and a screenshot." } },
+  { id: "m4", type: "ticket", multiplier: 1, xp: 200, coins: 60,
+    title: { ro: "Fii la un concert", en: "Be at a show" },
     description: { ro: "Introdu codul de pe biletul tău. Demo: încearcă GR-2026-DEMO.", en: "Enter the code from your ticket. Demo: try GR-2026-DEMO." } },
-  { id: "m5", artistId: "the-motans", type: "photo", multiplier: 1, xp: 150, coins: 50,
-    title: { ro: "Poză cu The Motans", en: "Photo with The Motans" },
-    description: { ro: "Postează poza și menționează trupa. O găsim automat, apoi o confirmă echipa sau artistul, fără recunoaștere facială.", en: "Post the photo and mention the band. We find it automatically, then the team or the artist confirms it, no face recognition." } },
-  { id: "m6", artistId: "stefania", type: "follow", multiplier: 1, xp: 20, coins: 5,
-    title: { ro: "Urmărește-o pe Stefania", en: "Follow Stefania" },
-    description: { ro: "Dă follow. Pe YouTube verificăm automat abonarea; pe celelalte rețele, screenshot.", en: "Follow. On YouTube we check the subscription automatically; elsewhere, a screenshot." } },
+  { id: "m5", type: "photo", multiplier: 1, xp: 150, coins: 50,
+    title: { ro: "Poză cu artistul tău", en: "Photo with your artist" },
+    description: { ro: "Postează poza și menționează artistul. O găsim automat, apoi o confirmă echipa sau artistul, fără recunoaștere facială.", en: "Post the photo and mention the artist. We find it automatically, then the team or the artist confirms it, no face recognition." } },
+  { id: "m6", type: "follow", multiplier: 1, xp: 20, coins: 5,
+    title: { ro: "Urmărește un artist", en: "Follow an artist" },
+    description: { ro: "Dă follow unui artist Global Records. Pe YouTube verificăm automat abonarea; pe celelalte rețele, screenshot.", en: "Follow a Global Records artist. On YouTube we check the subscription automatically; elsewhere, a screenshot." } },
 ];
 
 export const MYSTERY: MysteryWeek = {

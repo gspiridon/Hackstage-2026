@@ -31,6 +31,10 @@ export type ValidateInput = {
   previousTexts: string[];
 };
 
+/** What the AI judges against: the song the fan picked, else the mission itself. */
+const releaseOf = (m: Mission) => m.song || m.title.en;
+const artistOf = (m: Mission) => (m.artistId ? artistById(m.artistId)?.name ?? "" : "");
+
 const OK_CHECKS = { relevant: true, specific: true, spam: false, offensive: false, duplicate: false };
 
 // While the backend is connected but an endpoint isn't built yet (404, network error),
@@ -45,9 +49,9 @@ export async function validateSubmission(input: ValidateInput): Promise<Validati
         missionType: mission.type,
         // What the mission asks for, so the AI can judge relevance (missions still live in mock.ts).
         mission: {
-          title: mission.title.en,
+          title: releaseOf(mission),
           description: mission.description.en,
-          artist: artistById(mission.artistId)?.name ?? "",
+          artist: artistOf(mission),
           xp: mission.xp,
           coins: mission.coins,
           multiplier: mission.multiplier,
@@ -77,8 +81,8 @@ export async function checkActivity(input: ActivityInput): Promise<ValidationRes
       return await post<ValidationResult>("/api/activity/check", {
         missionId: mission.id, missionType: mission.type, platform, kind, text, teamConfirms,
         mission: {
-          title: mission.title.en, description: mission.description.en,
-          artist: artistById(mission.artistId)?.name ?? "",
+          title: releaseOf(mission), description: mission.description.en,
+          artist: artistOf(mission),
           xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,
         },
       });

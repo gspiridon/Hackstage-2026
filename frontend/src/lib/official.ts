@@ -42,7 +42,7 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
       ro: "Distribuie postarea oficială și menționează artistul. Contul oficial primește menționarea, iar noi o potrivim cu contul tău.",
       en: "Share the official post and mention the artist. The official account receives the mention and we match it with your account.",
     },
-    sampleText: { ro: "«Up» de la INNA & Sean Paul e pe repeat ☀️ #INNA", en: "«Up» by INNA & Sean Paul is on repeat ☀️ #INNA" },
+    sampleText: { ro: "«{song}» e pe repeat la mine ☀️ #{tag}", en: "«{song}» is on repeat ☀️ #{tag}" },
   },
   sound: {
     kind: "sound_video", platforms: ["tiktok", "instagram", "youtube"], teamConfirms: false,
@@ -50,7 +50,7 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
       ro: "Postează clipul cu sunetul piesei. Îl găsim printre clipurile tale publice, cu acordul tău.",
       en: "Post your video with the track's sound. We find it among your public videos, with your consent.",
     },
-    sampleText: { ro: "Clipul meu pe «Sub pielea mea» 🖤🎧 #carlasdreams", en: "My video to «Sub pielea mea» 🖤🎧 #carlasdreams" },
+    sampleText: { ro: "Clipul meu pe «{song}» 🎧 #{tag}", en: "My video to «{song}» 🎧 #{tag}" },
   },
   photo: {
     kind: "mention", platforms: ["instagram", "facebook", "tiktok"], teamConfirms: true,
@@ -58,7 +58,7 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
       ro: "Postează poza și menționează artistul. O găsim automat, iar echipa sau artistul o confirmă (fără recunoaștere facială).",
       en: "Post the photo and mention the artist. We find it automatically, then the team or the artist confirms it (no face recognition).",
     },
-    sampleText: { ro: "Cea mai tare seară, mulțumesc The Motans! 📸", en: "Best night ever, thank you The Motans! 📸" },
+    sampleText: { ro: "Cea mai tare seară, mulțumesc {artist}! 📸", en: "Best night ever, thank you {artist}! 📸" },
   },
   follow: {
     kind: "subscribe", platforms: ["youtube"], teamConfirms: false,
@@ -69,6 +69,15 @@ export const AUTO_RULES: Partial<Record<MissionType, AutoRule>> = {
     sampleText: { ro: "", en: "" },
   },
 };
+
+/** Fills {artist}, {song} and {tag} in a sample post with what the fan picked. */
+export function fillSample(text: string, artist: string, song?: string): string {
+  const tag = artist.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  return text
+    .replace("{song}", song || artist)
+    .replace("{artist}", artist)
+    .replace("{tag}", tag);
+}
 
 export const KIND_LABEL: Record<ActivityKind, Text> = {
   comment: { ro: "comentariu", en: "comment" },

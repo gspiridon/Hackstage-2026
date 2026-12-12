@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore, ME } from "@/lib/store";
-import { artistById } from "@/lib/mock";
+import { GR_ARTISTS, artistById } from "@/lib/mock";
+import { SONGS } from "@/lib/games";
+import { MISSION_TYPE_LABEL } from "@/lib/i18n";
 import { validateSubmission } from "@/lib/api";
 import { Reveal } from "@/components/motion";
 import { Stamp } from "@/components/Stamp";
@@ -63,12 +65,13 @@ function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: Va
         id: crypto.randomUUID(), userId: ME.id, userName: ME.name, missionId: mission.id,
         text: text || undefined, imageDataUrl: image, link: link || undefined, code: code || undefined,
         createdAt: new Date().toISOString(), result,
+        artistId: mission.artistId, song: mission.song, multiplier: mission.multiplier,
       };
       s.patch((st) => ({ submissions: [sub, ...st.submissions] }));
       onResult(result);
       setText(""); setImage(undefined); setLink(""); setCode("");
     } catch {
-      setError("Backend error. Try again.");
+      setError(s.t("backend_error"));
     } finally {
       setBusy(false);
     }
@@ -159,6 +162,59 @@ function Proof({ mission, onResult }: { mission: Mission; onResult: (r: Validati
   );
 }
 
+const NEEDS_SONG: Mission["type"][] = ["comment", "repost", "sound"];
+const ARTISTS_AZ = [...GR_ARTISTS].sort((a, b) => a.name.localeCompare(b.name));
+
+/** The fan picks the artist (and song) they promoted, then sends proof for that. */
+function Aim({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
+  const s = useStore();
+  const [artistId, setArtistId] = useState(mission.artistId ?? "");
+  const [song, setSong] = useState("");
+  const [other, setOther] = useState(false);
+  const needsSong = NEEDS_SONG.includes(mission.type);
+  const songs = SONGS.filter((x) => x.artistId === artistId).map((x) => x.title);
+  const aom = s.monthArtist.announced ? s.monthArtist.artistId : null;
+  const ready = !!artistId && (!needsSong || !!song.trim());
+  const aimed = ready ? s.aimMission(mission, artistId, needsSong ? song : undefined) : null;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="label mb-2 block text-dim">{s.t("pick_artist")}</span>
+          <select className="field" value={artistId} disabled={!!mission.artistId}
+            onChange={(e) => { setArtistId(e.target.value); setSong(""); setOther(false); }}>
+            <option value="">{s.t("choose_artist")}</option>
+            {ARTISTS_AZ.map((a) => <option key={a.id} value={a.id}>{a.name}{a.id === aom ? " ★ 2X" : ""}</option>)}
+          </select>
+        </label>
+        {needsSong && artistId && (
+          <label className="block">
+            <span className="label mb-2 block text-dim">{s.t("pick_song")}</span>
+            {songs.length > 0 && !other ? (
+              <select className="field" value={song}
+                onChange={(e) => (e.target.value === "__other" ? (setOther(true), setSong("")) : setSong(e.target.value))}>
+                <option value="">{s.t("choose_song")}</option>
+                {songs.map((t) => <option key={t} value={t}>{t}</option>)}
+                <option value="__other">{s.t("other_song")}</option>
+              </select>
+            ) : (
+              <input className="field" value={song} maxLength={80} placeholder={s.t("song_title_ph")}
+                onChange={(e) => setSong(e.target.value)} />
+            )}
+          </label>
+        )}
+      </div>
+      {aimed?.multiplier === 2 && (
+        <p className="label text-magenta">★ {s.t("aom_bonus")} · +{aimed.xp * 2} XP</p>
+      )}
+      {aimed
+        ? <Proof key={`${artistId}|${aimed.song ?? ""}`} mission={aimed} onResult={onResult} />
+        : <p className="label text-dim">{s.t("pick_first")}</p>}
+    </div>
+  );
+}
+
 function Locked({ type }: { type: Mission["type"] }) {
   const s = useStore();
   const a = missionAccess(type, s.account);
@@ -239,7 +295,7 @@ export default function Missions() {
 
       <ul className="border-t border-line">
         {s.missions.map((m, i) => {
-          const a = artistById(m.artistId);
+          const a = m.artistId ? artistById(m.artistId) : undefined;
           const isOpen = open === m.id;
           const access = missionAccess(m.type, s.account);
           return (
@@ -248,19 +304,22 @@ export default function Missions() {
                 className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
                 <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
                 <span>
-                  <span className="label block text-dim">{a?.name} · {m.type}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
+                  <span className="label block text-dim">{a?.name ?? s.t("any_artist")} · {s.p(MISSION_TYPE_LABEL[m.type])}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
                   <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
                   {m.multiplier === 2 && <span className="label bg-magenta px-2 py-0.5 text-ink">{s.t("double_xp")}</span>}
                   <span className="label text-dim">+{m.xp * m.multiplier} XP</span>
+                  {!m.artistId && s.monthArtist.announced && (
+                    <span className="label text-magenta">2X · {artistById(s.monthArtist.artistId)?.name}</span>
+                  )}
                 </span>
               </button>
               {isOpen && (
                 <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
                   <div className="space-y-4">
                     <p className="text-dim">{s.p(m.description)}</p>
-                    {access.ok ? <Proof mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
+                    {access.ok ? <Aim mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
                   </div>
                   {last?.missionId === m.id && <Verdict r={last.r} />}
                 </div>
@@ -279,7 +338,7 @@ export default function Missions() {
               const st = sub.result.status;
               return (
                 <li key={sub.id} className="grid grid-cols-[1fr_auto] gap-3 border-b border-line py-3">
-                  <span className="truncate">{m ? s.p(m.title) : sub.missionId}{sub.text && <span className="text-dim"> · “{sub.text}”</span>}</span>
+                  <span className="truncate">{m ? s.p(m.title) : sub.missionId}{sub.artistId && <span className="text-magenta"> · {artistById(sub.artistId)?.name}{sub.song && ` · «${sub.song}»`}</span>}{sub.text && <span className="text-dim"> · “{sub.text}”</span>}</span>
                   <span className={`label ${st === "approved" ? "text-magenta" : st === "rejected" ? "text-alert" : "text-paper"}`}>
                     {s.t(`status_${st}`)}
                   </span>

@@ -123,11 +123,17 @@ function useStoreValue() {
   const missions = useMemo(
     () => [...state.extraMissions, ...MISSIONS].map((m) => ({
       ...m,
-      multiplier: (aom.announced && m.artistId === aom.artistId ? 2 : 1) as 1 | 2,
+      multiplier: (aom.announced && !!m.artistId && m.artistId === aom.artistId ? 2 : 1) as 1 | 2,
     })),
     [state.extraMissions, aom.announced, aom.artistId],
   );
   const level = Math.floor(state.xp / 1000) + 1;
+
+  /** The mission aimed at the artist and song the fan picked: double XP for the announced artist of the month. */
+  const aimMission = (m: Mission, artistId: string, song?: string): Mission => ({
+    ...m, artistId, song: song?.trim() || undefined,
+    multiplier: aom.announced && artistId === aom.artistId ? 2 : 1,
+  });
 
   /** g = "<game kind>-<week index>", so the demo week switcher can replay a weekday. */
   const playedToday = (g: string) => state.gamesPlayed[g] === today();
@@ -184,7 +190,7 @@ function useStoreValue() {
   };
 
   return {
-    ...state, ready, t, p, day, missions, level, award, give, patch,
+    ...state, ready, t, p, day, missions, level, award, give, patch, aimMission,
     playedToday, markPlayed, submitGuess, resetDemo, artists,
     register, login, logout, saveSocials,
   };

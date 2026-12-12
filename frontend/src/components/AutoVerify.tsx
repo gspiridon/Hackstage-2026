@@ -6,7 +6,7 @@ import { useStore, ME } from "@/lib/store";
 import { artistById } from "@/lib/mock";
 import { checkActivity } from "@/lib/api";
 import { PLATFORMS, platformNames, type Platform } from "@/lib/social";
-import { AUTO_RULES, KIND_LABEL, SEED_FEED, findMatch, watchable, type OfficialEvent } from "@/lib/official";
+import { AUTO_RULES, KIND_LABEL, SEED_FEED, fillSample, findMatch, watchable, type OfficialEvent } from "@/lib/official";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -30,10 +30,11 @@ export function AutoVerify({ mission, onResult }: { mission: Mission; onResult: 
   const s = useStore();
   const ro = s.lang === "ro";
   const rule = AUTO_RULES[mission.type]!;
-  const artist = artistById(mission.artistId);
+  const artist = artistById(mission.artistId ?? "");
+  const artistId = mission.artistId ?? "";
   const profiles = watchable(rule, s.account);
   const [platform, setPlatform] = useState<Platform | undefined>(profiles[0]?.platform);
-  const [text, setText] = useState(s.p(rule.sampleText));
+  const [text, setText] = useState(fillSample(s.p(rule.sampleText), artist?.name ?? "", mission.song));
   const [posted, setPosted] = useState<OfficialEvent | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [phase, setPhase] = useState<"idle" | "scan" | "none" | "found">("idle");
@@ -58,7 +59,7 @@ export function AutoVerify({ mission, onResult }: { mission: Mission; onResult: 
 
   const simulatePost = () => {
     const ev: OfficialEvent = {
-      id: newId("sim"), platform: me.platform, kind: rule.kind, artistId: mission.artistId,
+      id: newId("sim"), platform: me.platform, kind: rule.kind, artistId,
       author: me.handle, text: subscribe ? "" : text.trim(), at: new Date().toISOString(),
     };
     s.patch((st) => ({ simFeed: [...st.simFeed, ev] }));
@@ -74,13 +75,14 @@ export function AutoVerify({ mission, onResult }: { mission: Mission; onResult: 
       ro ? `Caut ${profiles.map((p) => "@" + p.handle).join(", ")}…` : `Looking for ${profiles.map((p) => "@" + p.handle).join(", ")}…`,
     ];
     for (const l of steps) { setLines((x) => [...x, l]); await wait(650); }
-    const match = findMatch([...SEED_FEED, ...s.simFeed], s.usedEvents, mission.artistId, rule, profiles);
+    const match = findMatch([...SEED_FEED, ...s.simFeed], s.usedEvents, artistId, rule, profiles);
     if (!match) { setPhase("none"); return; }
     setFound(match); setPhase("found");
     const result = await checkActivity({ mission, platform: match.platform, kind: match.kind, text: match.text, teamConfirms: rule.teamConfirms });
     const sub: Submission = {
       id: newId("auto"), userId: ME.id, userName: s.account?.username ?? ME.name, missionId: mission.id,
       text: match.text || undefined, createdAt: new Date().toISOString(), result,
+      artistId, song: mission.song, multiplier: mission.multiplier,
       source: { platform: match.platform, kind: match.kind, eventId: match.id },
     };
     s.patch((st) => ({ submissions: [sub, ...st.submissions], usedEvents: [...st.usedEvents, match.id] }));

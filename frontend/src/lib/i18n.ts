@@ -1,4 +1,13 @@
-import type { Lang, Text } from "./types";
+import type { Lang, MissionType, Text } from "./types";
+
+export const MISSION_TYPE_LABEL: Record<MissionType, Text> = {
+  comment: { ro: "comentariu", en: "comment" },
+  repost: { ro: "repost", en: "repost" },
+  sound: { ro: "clip cu sunetul", en: "video with the sound" },
+  ticket: { ro: "concert", en: "show" },
+  photo: { ro: "poză", en: "photo" },
+  follow: { ro: "follow", en: "follow" },
+};
 
 const dict = {
   nav_discover: { ro: "Discover", en: "Discover" },
@@ -72,7 +81,17 @@ const dict = {
   need_image: { ro: "Încarcă o imagine înainte să trimiți.", en: "Upload an image before you send." },
   need_code: { ro: "Introdu codul de pe bilet.", en: "Enter your ticket code." },
   status_approved: { ro: "Approved", en: "Approved" },
-  status_pending: { ro: "Pending", en: "Pending" },
+  status_pending: { ro: "În verificare", en: "Pending" },
+  any_artist: { ro: "Orice artist Global Records", en: "Any Global Records artist" },
+  pick_artist: { ro: "Artistul promovat", en: "Artist you promoted" },
+  pick_song: { ro: "Piesa promovată", en: "Song you promoted" },
+  choose_artist: { ro: "Alege artistul…", en: "Choose the artist…" },
+  choose_song: { ro: "Alege piesa…", en: "Choose the song…" },
+  other_song: { ro: "Altă piesă…", en: "Another song…" },
+  song_title_ph: { ro: "Titlul piesei", en: "Song title" },
+  pick_first: { ro: "Alege mai întâi ce ai promovat, apoi trimite dovada.", en: "First pick what you promoted, then send the proof." },
+  aom_bonus: { ro: "Artistul lunii · XP dublu", en: "Artist of the month · double XP" },
+  backend_error: { ro: "Eroare la verificare. Încearcă din nou.", en: "Check failed. Try again." },
   status_rejected: { ro: "Rejected", en: "Rejected" },
   history: { ro: "Trimiterile tale", en: "Your submissions" },
   close: { ro: "Închide", en: "Close" },

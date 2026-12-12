@@ -11,14 +11,14 @@ const DAYS = { ro: ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"]
 
 function MissionForm() {
   const s = useStore();
-  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "inna", xp: 30, coins: 10 });
+  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "", xp: 30, coins: 10 });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.title.trim() || !f.desc.trim()) return setMsg({ ok: false, text: s.t("fill_all") });
     const m: Mission = {
-      id: `m-${Date.now()}`, artistId: f.artistId, type: f.type,
+      id: `m-${Date.now()}`, artistId: f.artistId || undefined, type: f.type,
       title: { ro: f.title, en: f.title }, description: { ro: f.desc, en: f.desc },
       xp: Number(f.xp) || 0, coins: Number(f.coins) || 0, multiplier: 1,
     };
@@ -41,6 +41,7 @@ function MissionForm() {
           </select></label>
         <label><span className="label mb-2 block text-dim">{s.t("f_artist")}</span>
           <select className="field" value={f.artistId} onChange={(e) => setF({ ...f, artistId: e.target.value })}>
+            <option value="">{s.t("any_artist")}</option>
             {GR_ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select></label>
         <label><span className="label mb-2 block text-dim">XP</span>

@@ -24,7 +24,10 @@ export type MissionType = "comment" | "repost" | "sound" | "ticket" | "photo" | 
 
 export type Mission = {
   id: string;
-  artistId: string;
+  /** Empty for a general mission: the fan picks the artist (and song) when sending proof. */
+  artistId?: string;
+  /** The song the fan promoted, set on the mission copy built when proof is sent. */
+  song?: string;
   type: MissionType;
   title: Text;
   description: Text;
@@ -60,6 +63,11 @@ export type Submission = {
   code?: string;
   createdAt: string;
   result: ValidationResult;
+  /** Artist and song the fan picked for a general mission. */
+  artistId?: string;
+  song?: string;
+  /** 2 when the picked artist is the announced artist of the month. */
+  multiplier?: 1 | 2;
   /** Set when the proof was found on an official artist account (simulated in the demo). */
   source?: { platform: string; kind: string; eventId: string };
 };

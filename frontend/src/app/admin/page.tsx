@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { reviewSubmission } from "@/lib/api";
 import { Reveal } from "@/components/motion";
 import { artistById } from "@/lib/mock";
+import { MISSION_TYPE_LABEL } from "@/lib/i18n";
 
 export default function Review() {
   const s = useStore();
@@ -13,7 +14,8 @@ export default function Review() {
     await reviewSubmission(id, decision);
     const sub = s.submissions.find((x) => x.id === id);
     const m = sub && s.missions.find((x) => x.id === sub.missionId);
-    const xp = decision === "approved" && m ? m.xp * m.multiplier : 0;
+    // The fan's pick decides double XP (artist of the month), not the general mission.
+    const xp = decision === "approved" && m ? m.xp * (sub?.multiplier ?? m.multiplier) : 0;
     const coins = decision === "approved" && m ? m.coins : 0;
     s.patch((st) => ({
       submissions: st.submissions.map((x) =>
@@ -58,7 +60,10 @@ export default function Review() {
                   <span className="label text-paper">{s.t("status_pending")}</span>
                 </div>
                 <p className="display text-3xl">{m ? s.p(m.title) : sub.missionId}</p>
-                <p className="label text-dim">{m && artistById(m.artistId)?.name} · {m?.type}</p>
+                <p className="label text-dim">
+                  {artistById(sub.artistId ?? m?.artistId ?? "")?.name ?? "—"}{sub.song && ` · «${sub.song}»`} · {m && s.p(MISSION_TYPE_LABEL[m.type])}
+                  {sub.multiplier === 2 && <span className="ml-2 text-magenta">★ 2X</span>}
+                </p>
                 {sub.imageDataUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={sub.imageDataUrl} alt="" className="max-h-64 w-full border border-line object-contain" />
