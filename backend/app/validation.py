@@ -160,7 +160,7 @@ def _provider() -> Optional[str]:
 
 def _model() -> str:
     if _provider() == "gemini":
-        return os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+        return os.getenv("GEMINI_MODEL", "").strip() or "gemini-flash-lite-latest"
     return os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
 
 
