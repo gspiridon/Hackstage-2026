@@ -3,6 +3,8 @@
 POST /api/validate      checks a fan's proof for a mission and decides approved / pending / rejected.
 POST /api/admin/review  records the Global Records team's manual decision.
 GET  /api/ai-status     tells the frontend whether the AI model is active.
+POST /api/activity/check checks a post found on an official artist account (comment, mention,
+                        video with the sound) that matched one of the fan's linked public profiles.
 
 Decision rules (same as frontend/API_CONTRACT.md):
 - comment: the LLM checks relevant / specific / spam / offensive, the server checks duplicates.
@@ -363,6 +365,88 @@ def _validate_image(req: ValidateRequest) -> ValidationResult:
                    (str(ai.get("reason_ro") or "Dovada arată corect.")) + " Echipa confirmă și primești XP.",
                    (str(ai.get("reason_en") or "The proof looks right.")) + " The team confirms, then you get XP.",
                    Checks(), True)
+
+
+# ---------- activity found on official accounts ----------
+# Demo: the frontend simulates the feed. In production the post comes from the platforms' official APIs
+# (Instagram Graph API comments / mentions, Facebook Pages API, TikTok Display API with the fan's consent,
+# YouTube Data API), so it is proof the post is live and needs no screenshot.
+
+ActivityKind = Literal["comment", "mention", "sound_video", "subscribe"]
+
+
+class ActivityRequest(BaseModel):
+    missionId: str
+    missionType: MissionType
+    platform: Literal["tiktok", "instagram", "facebook", "youtube"]
+    kind: ActivityKind
+    text: str = ""
+    teamConfirms: bool = False   # e.g. a photo with the artist: found automatically, still confirmed by a person
+    mission: MissionContext = Field(default_factory=MissionContext)
+
+
+ACTIVITY_PROMPT = """You check a public social media post by a fan, found on or linked to an official artist account
+of Global Records (Romanian music label). The fan did it for a promotion mission.
+
+Return JSON with exactly these keys:
+- "on_topic": true if the post plausibly promotes or reacts to this artist or this release (the caption can be short,
+  casual or only hashtags/emojis about the artist or track; that is fine).
+- "spam": true for unrelated self-promotion, follow-for-follow, giveaways, links to unrelated things.
+- "offensive": true for insults, hate or harassment toward anyone.
+- "reason_ro": one short friendly sentence in Romanian for the fan.
+- "reason_en": the same sentence in English.
+Never try to identify people."""
+
+KIND_LABEL = {
+    "comment": ("comentariul tău de pe contul oficial", "your comment on the official account"),
+    "mention": ("postarea în care ai menționat artistul", "your post mentioning the artist"),
+    "sound_video": ("clipul tău cu sunetul artistului", "your video with the artist's sound"),
+    "subscribe": ("abonarea ta la canalul oficial", "your subscription to the official channel"),
+}
+
+
+@router.post("/activity/check", response_model=ValidationResult)
+def check_activity(req: ActivityRequest) -> ValidationResult:
+    vreq = ValidateRequest(userId="activity", missionId=req.missionId, missionType=req.missionType, mission=req.mission)
+    what_ro, what_en = KIND_LABEL[req.kind]
+    text = (req.text or "").strip()
+    final: Status = "pending" if req.teamConfirms else "approved"
+    tail_ro = " Echipa confirmă și primești XP." if req.teamConfirms else ""
+    tail_en = " The team confirms, then you get XP." if req.teamConfirms else ""
+
+    # A subscription has no text to judge: the platform's answer is the proof.
+    if req.kind == "subscribe" or not text:
+        return _result(vreq, final, f"Am găsit {what_ro}.{tail_ro}", f"We found {what_en}.{tail_en}", Checks(), False)
+
+    ai = _ask_json([
+        {"role": "system", "content": ACTIVITY_PROMPT},
+        {"role": "user", "content": json.dumps({
+            "platform": req.platform, "kind": req.kind, "artist": req.mission.artist,
+            "release_or_mission": req.mission.title, "post_text": _mask_personal_data(text),
+        }, ensure_ascii=False)},
+    ])
+
+    if ai is None:
+        if _client() is not None:  # the model didn't answer: a person looks at it
+            return _result(vreq, "pending", f"Am găsit {what_ro}. Echipa o verifică.",
+                           f"We found {what_en}. The team will check it.", Checks(), False)
+        spam, off = bool(SPAM.search(text)), bool(OFFENSIVE.search(text))
+        if spam or off:
+            return _result(vreq, "rejected", "Postarea găsită nu respectă regulile (spam sau limbaj ofensator).",
+                           "The post we found breaks the rules (spam or offensive language).",
+                           Checks(spam=spam, offensive=off), False)
+        return _result(vreq, final, f"Am găsit {what_ro}.{tail_ro}", f"We found {what_en}.{tail_en}", Checks(), False)
+
+    if ai.get("offensive") or ai.get("spam"):
+        return _result(vreq, "rejected", str(ai.get("reason_ro") or "Postarea nu respectă regulile."),
+                       str(ai.get("reason_en") or "The post breaks the rules."),
+                       Checks(spam=bool(ai.get("spam")), offensive=bool(ai.get("offensive"))), True)
+    if not ai.get("on_topic"):
+        return _result(vreq, "rejected", str(ai.get("reason_ro") or "Postarea nu pare legată de artist sau de lansare."),
+                       str(ai.get("reason_en") or "The post doesn't seem to be about the artist or the release."),
+                       Checks(relevant=False), True)
+    return _result(vreq, final, f"{ai.get('reason_ro') or 'Am găsit ' + what_ro + '.'}{tail_ro}",
+                   f"{ai.get('reason_en') or 'We found ' + what_en + '.'}{tail_en}", Checks(), True)
 
 
 # ---------- routes ----------
