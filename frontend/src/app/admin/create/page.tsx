@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { ARTISTS } from "@/lib/mock";
+import { ARTISTS, applyRewardRules } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import type { Mission, MissionType } from "@/lib/types";
 
@@ -11,7 +11,7 @@ const DAYS = { ro: ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"]
 
 function MissionForm() {
   const s = useStore();
-  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "nova", xp: 30, coins: 10, double: true });
+  const [f, setF] = useState({ title: "", desc: "", type: "comment" as MissionType, artistId: "nova", xp: 30, coins: 10 });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const save = (e: React.FormEvent) => {
@@ -20,7 +20,7 @@ function MissionForm() {
     const m: Mission = {
       id: `m-${Date.now()}`, artistId: f.artistId, type: f.type,
       title: { ro: f.title, en: f.title }, description: { ro: f.desc, en: f.desc },
-      xp: Number(f.xp) || 0, coins: Number(f.coins) || 0, multiplier: f.double ? 2 : 1,
+      xp: Number(f.xp) || 0, coins: Number(f.coins) || 0, multiplier: 1,
     };
     s.patch((st) => ({ extraMissions: [m, ...st.extraMissions] }));
     setF({ ...f, title: "", desc: "" });
@@ -40,10 +40,7 @@ function MissionForm() {
             {TYPES.map((t) => <option key={t}>{t}</option>)}
           </select></label>
         <label><span className="label mb-2 block text-dim">{s.t("f_artist")}</span>
-          <select className="field" value={f.artistId} onChange={(e) => {
-            const a = ARTISTS.find((x) => x.id === e.target.value);
-            setF({ ...f, artistId: e.target.value, double: !!a?.emerging });
-          }}>
+          <select className="field" value={f.artistId} onChange={(e) => setF({ ...f, artistId: e.target.value })}>
             {ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select></label>
         <label><span className="label mb-2 block text-dim">XP</span>
@@ -51,13 +48,29 @@ function MissionForm() {
         <label><span className="label mb-2 block text-dim">FanCoins</span>
           <input type="number" min={0} className="field" value={f.coins} onChange={(e) => setF({ ...f, coins: +e.target.value })} /></label>
       </div>
-      <label className="flex items-center gap-3">
-        <input type="checkbox" className="h-4 w-4 accent-[#ff2e93]" checked={f.double} onChange={(e) => setF({ ...f, double: e.target.checked })} />
-        <span>{s.t("f_double")}</span>
-      </label>
+      <p className="text-sm text-dim">
+        {s.t("f_aom_note")}{" "}
+        <span className="text-magenta">
+          → +{(() => { const m = applyRewardRules({ id: "", artistId: f.artistId, type: f.type, title: { ro: "", en: "" }, description: { ro: "", en: "" }, xp: Number(f.xp) || 0, coins: 0, multiplier: 1 }, s.artistOfMonth); return m.xp * m.multiplier; })()} XP
+        </span>
+      </p>
       {msg && <p className={`text-sm ${msg.ok ? "text-magenta" : "text-alert"}`}>{msg.text}</p>}
       <button className="btn btn-hot">{s.t("save")}</button>
     </form>
+  );
+}
+
+function ArtistOfMonthForm() {
+  const s = useStore();
+  return (
+    <div className="space-y-3 border border-magenta p-5 lg:col-span-2">
+      <h2 className="display text-4xl">★ {s.t("aom")}</h2>
+      <p className="text-sm text-dim">{s.t("aom_rules")}</p>
+      <select className="field max-w-sm" value={s.artistOfMonth} onChange={(e) => s.patch({ artistOfMonth: e.target.value })}
+        aria-label={s.t("aom")}>
+        {ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+      </select>
+    </div>
   );
 }
 
@@ -107,6 +120,7 @@ export default function Create() {
         <h1 data-reveal className="display mt-3 text-[clamp(3.5rem,11vw,8rem)]">{s.t("create_title")}</h1>
       </Reveal>
       <div className="grid gap-6 lg:grid-cols-2">
+        <ArtistOfMonthForm />
         <MissionForm />
         <MysteryForm />
       </div>

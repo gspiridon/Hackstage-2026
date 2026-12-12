@@ -15,11 +15,12 @@ export function Scramble({ text, className, delay = 0, hover = true }: {
   const [out, setOut] = useState(text);
   const raf = useRef(0);
 
-  const run = (startDelay: number) => {
+  /** fast = hover replay: a quick flicker instead of the full first reveal. */
+  const run = (startDelay: number, fast = false) => {
     if (reducedMotion()) return setOut(text);
     cancelAnimationFrame(raf.current);
     const start = performance.now() + startDelay;
-    const dur = Math.min(900, 250 + text.length * 35);
+    const dur = fast ? Math.min(260, 90 + text.length * 12) : Math.min(900, 250 + text.length * 35);
     const tick = (now: number) => {
       const p = Math.max(0, (now - start) / dur);
       const revealed = Math.floor(p * text.length);
@@ -44,7 +45,7 @@ export function Scramble({ text, className, delay = 0, hover = true }: {
   }, [text]);
 
   return (
-    <span className={className} onMouseEnter={hover ? () => run(0) : undefined} aria-label={text}>
+    <span className={className} onMouseEnter={hover ? () => run(0, true) : undefined} aria-label={text}>
       <span aria-hidden="true">{out}</span>
     </span>
   );

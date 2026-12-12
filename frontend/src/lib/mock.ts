@@ -43,14 +43,27 @@ export const RELEASES: Release[] = [
   { id: "r4", artistId: "sava", title: "Low Light (demo)", date: "2026-12-02" },
 ];
 
+/** XP for a mission of an emerging (less known) artist. */
+export const EMERGING_XP = 100;
+
+/**
+ * Reward rules: double XP only for the artist of the month; missions of other emerging artists
+ * give EMERGING_XP; Global Records established artists keep the XP set on the mission.
+ */
+export function applyRewardRules(m: Mission, artistOfMonth: string): Mission {
+  const artist = artistById(m.artistId);
+  const xp = artist?.emerging ? EMERGING_XP : m.xp;
+  return { ...m, xp, multiplier: m.artistId === artistOfMonth ? 2 : 1 };
+}
+
 export const MISSIONS: Mission[] = [
-  { id: "m1", artistId: "nova", type: "comment", multiplier: 2, xp: 30, coins: 10,
+  { id: "m1", artistId: "nova", type: "comment", multiplier: 2, xp: 100, coins: 10,
     title: { ro: "Spune ce simți despre Midnight Rain", en: "Tell us how Midnight Rain feels" },
     description: { ro: "Ascultă noul single și lasă un feedback concret: refren, voce, instrumental. Și criticile constructive sunt valide.", en: "Listen to the new single and leave specific feedback: chorus, vocals, production. Constructive criticism counts too." } },
-  { id: "m2", artistId: "mira-k", type: "repost", multiplier: 2, xp: 40, coins: 15,
+  { id: "m2", artistId: "mira-k", type: "repost", multiplier: 1, xp: 100, coins: 15,
     title: { ro: "Repostează lansarea Neon Bloc", en: "Repost the Neon Bloc release" },
     description: { ro: "Distribuie postarea oficială și menționează artistul. O găsim automat pe contul oficial; altfel încarci un screenshot.", en: "Share the official post and mention the artist. We find it on the official account; otherwise upload a screenshot." } },
-  { id: "m3", artistId: "luca-vant", type: "sound", multiplier: 2, xp: 120, coins: 40,
+  { id: "m3", artistId: "luca-vant", type: "sound", multiplier: 1, xp: 100, coins: 40,
     title: { ro: "Folosește Tramvaiul 41 ca sunet", en: "Use Tramvaiul 41 as a sound" },
     description: { ro: "Fă un TikTok sau Reel original pe piesă. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with the track. We find it among your public videos, or you send the link and a screenshot." } },
   { id: "m4", artistId: "inna", type: "ticket", multiplier: 1, xp: 200, coins: 60,
@@ -59,7 +72,7 @@ export const MISSIONS: Mission[] = [
   { id: "m5", artistId: "the-motans", type: "photo", multiplier: 1, xp: 150, coins: 50,
     title: { ro: "Poză cu artistul", en: "Photo with the artist" },
     description: { ro: "Postează poza și menționează artistul. O găsim automat, apoi o confirmă echipa sau artistul, fără recunoaștere facială.", en: "Post the photo and mention the artist. We find it automatically, then the team or the artist confirms it, no face recognition." } },
-  { id: "m6", artistId: "sava", type: "follow", multiplier: 2, xp: 20, coins: 5,
+  { id: "m6", artistId: "sava", type: "follow", multiplier: 1, xp: 100, coins: 5,
     title: { ro: "Urmărește-l pe SAVA", en: "Follow SAVA" },
     description: { ro: "Dă follow. Pe YouTube verificăm automat abonarea; pe celelalte rețele, screenshot.", en: "Follow. On YouTube we check the subscription automatically; elsewhere, a screenshot." } },
 ];
@@ -93,6 +106,12 @@ export const DEMO_FANS: Fan[] = [
 ];
 
 export const SHOP: ShopItem[] = [
+  { id: "s7", category: "experience", price: 2000, minLevel: 4, stock: 3, featured: true,
+    title: { ro: "Apari în videoclipul unui artist", en: "Appear in an artist's music video" },
+    description: {
+      ro: "Un loc de figurant la filmările următorului videoclip al unui artist Global Records, în București. 3 locuri pe sezon, câte unul de fan. Cere nivelul Superfan; sub 18 ani doar cu acordul părintelui.",
+      en: "A spot as an extra on the set of a Global Records artist's next music video, in Bucharest. 3 spots per season, one per fan. Needs the Superfan level; under 18 only with a parent's consent.",
+    } },
   { id: "s1", category: "merch", price: 400,
     title: { ro: "Tricou FAN STAGE", en: "FAN STAGE tee" },
     description: { ro: "Ediție limitată de sezon.", en: "Limited season edition." } },

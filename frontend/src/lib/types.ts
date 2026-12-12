@@ -92,7 +92,12 @@ export type ShopItem = {
   title: Text;
   description: Text;
   price: number;
-  category: "merch" | "concert" | "festival" | "food";
+  category: "merch" | "concert" | "festival" | "food" | "experience";
+  /** Level needed to buy it (see progress.ts). */
+  minLevel?: number;
+  /** Places per season; one per fan. */
+  stock?: number;
+  featured?: boolean;
 };
 
 export type RewardOption = {

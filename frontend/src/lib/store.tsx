@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS } from "./mock";
+import { MISSIONS, MYSTERY, GUESS_XP, artistById, ARTISTS, applyRewardRules } from "./mock";
 import { translate, pick, type DictKey } from "./i18n";
-import { setSoundEnabled } from "./sfx";
+import { resumeOnGesture, setSoundEnabled } from "./sfx";
 import { fetchArtists } from "./api";
 import { hashPassword, type Account, type Socials } from "./social";
 import type { OfficialEvent } from "./official";
+import { levelInfo } from "./progress";
 import type { Artist, Guess, Lang, Mission, MysteryWeek, Submission, Text } from "./types";
 
 export type Role = "fan" | "admin";
@@ -36,6 +37,8 @@ type State = {
   accounts: Account[];
   /** Simulated posts the demo fan "made" on the platforms (see official.ts). */
   simFeed: OfficialEvent[];
+  /** Artist of the month: the only one whose missions give double XP. */
+  artistOfMonth: string;
   /** Official-account events already used as proof, so one post counts once. */
   usedEvents: string[];
 };
@@ -58,6 +61,7 @@ const INITIAL: State = {
   accounts: [],
   simFeed: [],
   usedEvents: [],
+  artistOfMonth: "nova",
 };
 
 export const ME = { id: "me", name: "tu.fanstage" };
@@ -92,6 +96,7 @@ function useStoreValue() {
       /* corrupted storage: start fresh */
     }
     setReady(true);
+    resumeOnGesture();
     // Keep several open tabs (fan + admin side by side in the demo) in sync.
     const onStorage = (e: StorageEvent) => {
       if (e.key === KEY && e.newValue) setState({ ...INITIAL, ...JSON.parse(e.newValue) });
@@ -121,8 +126,11 @@ function useStoreValue() {
   const p = useCallback((x: Text) => pick(lang, x), [lang]);
 
   const day = state.demoDay ?? realWeekday();
-  const missions = useMemo(() => [...state.extraMissions, ...MISSIONS], [state.extraMissions]);
-  const level = Math.floor(state.xp / 1000) + 1;
+  const missions = useMemo(
+    () => [...state.extraMissions, ...MISSIONS].map((m) => applyRewardRules(m, state.artistOfMonth)),
+    [state.extraMissions, state.artistOfMonth],
+  );
+  const level = levelInfo(state.xp).n;
 
   const playedToday = (g: GameId) => state.gamesPlayed[g] === today();
   const markPlayed = (g: GameId, xp: number) => {

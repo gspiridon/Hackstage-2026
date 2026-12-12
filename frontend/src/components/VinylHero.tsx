@@ -276,9 +276,14 @@ export function VinylHero() {
     labelGroup.position.set(-0.45, 0.06, 0);
     add(labelGroup, [0, 1.9, 0], 0.85);
 
-    const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 24), mats.polished);
-    spindle.position.set(-0.45, 0.1, 0);
-    add(spindle, [0, 2.4, 0], 0.95);
+    // The emerging artist: thicker and glowing so it reads as its own part in the exploded view,
+    // and lifted only just above the label so it stays inside the frame.
+    const spindle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.07, 0.36, 32),
+      new THREE.MeshPhysicalMaterial({ color: "#ff2e93", emissive: "#ff2e93", emissiveIntensity: 0.7, metalness: 0.3, roughness: 0.25, clearcoat: 1 }),
+    );
+    spindle.position.set(-0.45, 0.16, 0);
+    add(spindle, [0, 1.95, 0], 0.95);
 
     // Tonearm on a pivot.
     const arm = new THREE.Group();
