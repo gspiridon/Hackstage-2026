@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { ARTISTS, RELEASES, GUESS_XP, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import { Marquee } from "@/components/Marquee";
-import { ArtistPoster } from "@/components/ArtistTile";
+import { ArtistScan } from "@/components/ArtistScan";
 import { VinylHero } from "@/components/VinylHero";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { Scramble } from "@/components/Scramble";
@@ -141,8 +141,6 @@ function Mystery() {
 
 export default function Discover() {
   const s = useStore();
-  const rising = ARTISTS.filter((a) => a.emerging);
-  const roster = ARTISTS.filter((a) => !a.emerging);
 
   return (
     <div className="space-y-12">
@@ -153,23 +151,7 @@ export default function Discover() {
         <Marquee items={["New release", "Rising stars", "2X XP", "Season 03", "Global Records"]} />
       </div>
 
-      <ScrollReveal>
-      <section>
-        <div className="mb-4 flex items-end justify-between gap-4 border-b border-line pb-3">
-          <h2 data-sr className="display text-5xl md:text-7xl"><Scramble text={s.t("rising")} /></h2>
-          <p className="label max-w-xs text-right text-dim">{s.t("rising_sub")}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-          {rising.map((a, i) => (
-            <Link data-sr data-cursor="2x xp" key={a.id} href="/missions" className="group relative overflow-hidden bg-ink">
-              <ArtistPoster artist={a} index={i} className="transition-[transform,background-color] duration-500 ease-out group-hover:-rotate-2 group-hover:scale-105 group-hover:bg-magenta-deep" />
-              <span className="label absolute bottom-3 right-3 bg-magenta px-2 py-1 text-ink">{s.t("double_xp")}</span>
-              <p className="p-3 text-sm text-dim">{s.p(a.bio)}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      </ScrollReveal>
+      <ArtistScan />
 
       <ScrollReveal>
       <section>
@@ -191,19 +173,6 @@ export default function Discover() {
             );
           })}
         </ul>
-      </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-      <section>
-        <h2 data-sr className="display mb-4 border-b border-line pb-3 text-5xl md:text-7xl"><Scramble text={s.t("roster")} /></h2>
-        <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
-          {roster.map((a, i) => (
-            <div data-sr key={a.id} className="group overflow-hidden bg-ink">
-              <ArtistPoster artist={a} index={i} className="transition-[transform,background-color] duration-500 ease-out group-hover:scale-105 group-hover:bg-magenta-deep" />
-            </div>
-          ))}
-        </div>
       </section>
       </ScrollReveal>
     </div>
