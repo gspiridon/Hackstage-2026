@@ -1,6 +1,7 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from app.database import supabase
 
 app = FastAPI(
     title="Hackstage API",
@@ -29,3 +30,21 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/artists")
+def get_artists():
+    try:
+        response = (
+            supabase.table("artists")
+            .select("*")
+            .execute()
+        )
+
+        return response.data
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not retrieve artists"
+        )
