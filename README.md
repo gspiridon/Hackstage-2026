@@ -1,8 +1,5 @@
 # FAN/STAGE · Echipa POWER
 
-**HACKSTAGE 2026 · Global Records**
-
-> Fanii devin promotori. AI-ul verifică.
 
 FAN/STAGE este o aplicație-joc dedicată promovării artiștilor la început de drum, prin implicarea activă a fanilor. Fanii primesc misiuni zilnice și misiuni speciale prin care promovează pe rețelele sociale piese și artiști noi Global Records. Pentru ele câștigă puncte (duble pentru artistul lunii), urcă în niveluri și în clasament, iar **activitatea lor este verificată de AI, direct pe platformă**. Punctele se schimbă pe merch, reduceri la bilete și acces exclusiv. La finalul fiecărui sezon, liderul clasamentului propune doi artiști pentru o colaborare produsă de label (decizia finală rămâne la artiști și la label).
 
@@ -152,4 +149,4 @@ BACKEND_URL=http://localhost:8000
 
 ---
 
-**Echipa POWER** · HACKSTAGE 2026 · *Nu mai fi doar ascultător. Fii FAN pe bune.*
+**Echipa POWER** · HACKSTAGE 2026 · 
