@@ -49,6 +49,8 @@ class LinkRequest(BaseModel):
     # The fan's linked PUBLIC handles, per platform (from the account page).
     handles: dict[str, str] = Field(default_factory=dict)
     imageDataUrl: Optional[str] = None
+    # The song the fan says they promoted: must match the video (YouTube title or description).
+    song: str = ""
     mission: MissionContext = Field(default_factory=MissionContext)
 
 
@@ -147,6 +149,12 @@ def _parse(url: str) -> Optional[dict]:
     return None
 
 
+def _names_song(song: str, *texts: str) -> bool:
+    """True when the song title appears in one of the texts (accents, case and punctuation ignored)."""
+    s = _norm(song)
+    return not s or any(s in _norm(t) for t in texts)
+
+
 def _about_artist(artist: str, *texts: str) -> bool:
     a = _norm(artist)
     return bool(a) and any(a in _norm(t) for t in texts)
@@ -205,6 +213,9 @@ def _check_youtube(req: LinkRequest, p: dict) -> LinkResult:
         if not _about_artist(req.mission.artist, v_channel, v_title, v_desc):
             return _out(req, "rejected", f"Clipul nu pare să fie al lui {req.mission.artist}.",
                         f"The video doesn't seem to be by {req.mission.artist}.", Checks(relevant=False), False, info)
+        if not _names_song(req.song, v_title):
+            return _out(req, "rejected", f"Comentariul e la clipul «{v_title}», nu la piesa «{req.song}».",
+                        f"The comment is on “{v_title}”, not on “{req.song}”.", Checks(relevant=False), False, info)
         ai = _ask_json([
             {"role": "system", "content": COMMENT_PROMPT},
             {"role": "user", "content": json.dumps({
@@ -232,6 +243,10 @@ def _check_youtube(req: LinkRequest, p: dict) -> LinkResult:
     if not fan or _handle(channel_handle) != fan:
         return _out(req, "rejected", f"Clipul e pe canalul {channel_handle or v_channel}, nu pe canalul tău legat.",
                     f"The video is on {channel_handle or v_channel}, not your linked channel.",
+                    Checks(relevant=False), False, info)
+    if not _names_song(req.song, v_title, v_desc[:1000]):
+        return _out(req, "rejected", f"Titlul piesei «{req.song}» nu apare în titlul sau descrierea clipului. Adaugă-l și încearcă din nou.",
+                    f"“{req.song}” isn't in the video's title or description. Add it and try again.",
                     Checks(relevant=False), False, info)
     ai = _ask_json([
         {"role": "system", "content": ACTIVITY_PROMPT},
@@ -308,3 +323,32 @@ def check_link(req: LinkRequest) -> LinkResult:
         with _lock:
             _used_links.add(key)
     return res
+
+
+# ---------- song lookup ----------
+
+class SongCheck(BaseModel):
+    found: bool
+    title: str = ""
+    artist: str = ""
+    year: str = ""
+
+
+@router.get("/song/check", response_model=SongCheck)
+def song_check(artist: str, title: str) -> SongCheck:
+    """Is this a real song by this artist? Looked up in the public iTunes catalogue (no key needed)."""
+    a, t = _norm(artist), _norm(title)
+    if not a or not t:
+        return SongCheck(found=False)
+    try:
+        r = httpx.get("https://itunes.apple.com/search", timeout=10,
+                      params={"term": f"{artist} {title}", "country": "ro", "entity": "song", "limit": 25})
+        items = r.json().get("results", []) if r.status_code == 200 else []
+    except httpx.HTTPError:
+        items = []
+    for it in items:
+        name = _norm(it.get("trackName", ""))
+        if a in _norm(it.get("artistName", "")) and (name == t or name.startswith(t) or t in name):
+            return SongCheck(found=True, title=it.get("trackName", ""), artist=it.get("artistName", ""),
+                             year=str(it.get("releaseDate", ""))[:4])
+    return SongCheck(found=False)
