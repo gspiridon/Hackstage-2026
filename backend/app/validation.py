@@ -13,7 +13,10 @@ Decision rules (same as frontend/API_CONTRACT.md):
   live, so the best result is pending. Reused screenshots (perceptual hash) are rejected.
   No face recognition: the model is told never to identify people.
 
-Without OPENAI_API_KEY the same rules run with local heuristics, so the demo never breaks.
+AI provider (set in .env):
+- GEMINI_API_KEY  -> Google Gemini through its OpenAI-compatible endpoint (free tier, key from aistudio.google.com).
+- OPENAI_API_KEY  -> OpenAI.
+Gemini wins when both are set. With neither, the same rules run with local heuristics, so the demo never breaks.
 Fan data sent to the model is limited to the proof itself: user ids are never sent and
 emails / phone numbers / @handles are masked first (hackathon rules art. 9.5, GDPR).
 
@@ -144,16 +147,32 @@ def _result(req: ValidateRequest, status: Status, ro: str, en: str, checks: Chec
     )
 
 
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
+def _provider() -> Optional[str]:
+    if os.getenv("GEMINI_API_KEY", "").strip():
+        return "gemini"
+    if os.getenv("OPENAI_API_KEY", "").strip():
+        return "openai"
+    return None
+
+
 def _model() -> str:
-    return os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    if _provider() == "gemini":
+        return os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+    return os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
 
 
 def _client():
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key:
+    provider = _provider()
+    if provider is None:
         return None
     from openai import OpenAI  # imported lazily so the server starts without the package configured
-    return OpenAI(api_key=key, timeout=25)
+    if provider == "gemini":
+        # Gemini speaks the OpenAI chat-completions format, so the same code (JSON mode, images) works.
+        return OpenAI(api_key=os.getenv("GEMINI_API_KEY", "").strip(), base_url=GEMINI_BASE_URL, timeout=25)
+    return OpenAI(api_key=os.getenv("OPENAI_API_KEY", "").strip(), timeout=25)
 
 
 def _ask_json(messages: list[dict]) -> Optional[dict]:
@@ -170,7 +189,7 @@ def _ask_json(messages: list[dict]) -> Optional[dict]:
         )
         return json.loads(resp.choices[0].message.content or "{}")
     except Exception as exc:  # network, quota, bad JSON: fall back to manual review
-        print(f"[validation] OpenAI call failed: {exc!r}")
+        print(f"[validation] {_provider()} call failed: {exc!r}")
         return None
 
 
@@ -367,4 +386,5 @@ def review(req: ReviewRequest) -> dict:
 
 @router.get("/ai-status")
 def ai_status() -> dict:
-    return {"ai": _client() is not None, "model": _model() if _client() is not None else None}
+    provider = _provider()
+    return {"ai": provider is not None, "provider": provider, "model": _model() if provider else None}
