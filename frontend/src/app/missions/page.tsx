@@ -221,6 +221,50 @@ function Locked({ type }: { type: Mission["type"] }) {
   );
 }
 
+function MissionList({ missions, open, setOpen, last, onResult }: {
+  missions: Mission[];
+  open: string | null;
+  setOpen: (id: string | null) => void;
+  last: { missionId: string; r: ValidationResult } | null;
+  onResult: (missionId: string, r: ValidationResult) => void;
+}) {
+  const s = useStore();
+  return (
+    <ul className="border-t border-line">
+      {missions.map((m, i) => {
+        const a = m.artistId ? artistById(m.artistId) : undefined;
+        const isOpen = open === m.id;
+        const access = missionAccess(m.type, s.account);
+        return (
+          <li key={m.id} className="border-b border-line">
+            <button onClick={() => setOpen(isOpen ? null : m.id)}
+              className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
+              <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <span className="label block text-dim">{a?.name ?? s.t("any_artist")} · {s.p(MISSION_TYPE_LABEL[m.type])}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
+                <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
+              </span>
+              <span className="flex flex-col items-end gap-1">
+                {m.multiplier === 2 && <span className="label bg-magenta px-2 py-0.5 text-ink">{s.t("double_xp")}</span>}
+                <span className="label text-dim">+{m.xp * m.multiplier} XP</span>
+              </span>
+            </button>
+            {isOpen && (
+              <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
+                <div className="space-y-4">
+                  <p className="text-dim">{s.p(m.description)}</p>
+                  {access.ok ? <Aim mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
+                </div>
+                {last?.missionId === m.id && <Verdict r={last.r} />}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Missions() {
   const s = useStore();
   const [open, setOpen] = useState<string | null>(s.missions[0]?.id ?? null);
@@ -261,16 +305,18 @@ export default function Missions() {
         <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-magenta p-4">
           <span className="label text-magenta">★ {s.t("aom")}</span>
           <span className="display neon-soft text-3xl">{artistById(s.monthArtist.artistId)?.name}</span>
-          <span className="text-sm text-dim">{s.lang === "ro" ? "XP dublu la toate misiunile lui, toată luna." : "Double XP on all their missions, all month."}</span>
+          <span className="text-sm text-dim">{s.lang === "ro" ? "XP dublu la misiunile lui de mai jos, până la finalul lunii." : "Double XP on their missions below, until the month ends."}</span>
         </div>
       ) : (
         <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-dashed border-line p-4">
           <span className="label text-magenta">★ {s.t("aom")}</span>
           <span className="display text-3xl">???</span>
           <span className="text-sm text-dim">
-            {s.lang === "ro"
-              ? `Se anunță pe ${new Date(s.monthArtist.announceOn).toLocaleDateString("ro-RO", { day: "numeric", month: "long" })}. Misiunile lui vor da XP dublu.`
-              : `Announced on ${new Date(s.monthArtist.announceOn).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. Their missions will give double XP.`}
+            {s.season.week === 1
+              ? (s.lang === "ro" ? "Secret în săptămâna 1. Din săptămâna 2 apar indiciile pe Discover; în săptămâna 3 îl anunțăm și misiunile lui dau XP dublu."
+                : "Secret in week 1. Hints start on Discover in week 2; in week 3 we announce it and its missions give double XP.")
+              : (s.lang === "ro" ? "Ghicește-l pe Discover din indiciile zilnice. Se anunță în săptămâna 3, cu misiuni XP dublu."
+                : "Guess it on Discover from the daily hints. Announced in week 3, with double-XP missions.")}
           </span>
         </div>
       )}
@@ -284,48 +330,26 @@ export default function Missions() {
         </div>
       )}
 
-      <ul className="border-t border-line">
-        {s.missions.map((m, i) => {
-          const a = m.artistId ? artistById(m.artistId) : undefined;
-          const isOpen = open === m.id;
-          const access = missionAccess(m.type, s.account);
-          return (
-            <li key={m.id} className="border-b border-line">
-              <button onClick={() => setOpen(isOpen ? null : m.id)}
-                className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left">
-                <span className="label text-magenta">{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="label block text-dim">{a?.name ?? s.t("any_artist")} · {s.p(MISSION_TYPE_LABEL[m.type])}{!access.ok && <span className="ml-2 text-magenta">🔒 {platformNames(access.platforms)}</span>}</span>
-                  <span className="display text-3xl group-hover:text-magenta md:text-5xl">{s.p(m.title)}</span>
-                </span>
-                <span className="flex flex-col items-end gap-1">
-                  {m.multiplier === 2 && <span className="label bg-magenta px-2 py-0.5 text-ink">{s.t("double_xp")}</span>}
-                  <span className="label text-dim">+{m.xp * m.multiplier} XP</span>
-                  {!m.artistId && s.monthArtist.announced && (
-                    <span className="label text-magenta">2X · {artistById(s.monthArtist.artistId)?.name}</span>
-                  )}
-                </span>
-              </button>
-              {isOpen && (
-                <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
-                  <div className="space-y-4">
-                    <p className="text-dim">{s.p(m.description)}</p>
-                    {access.ok ? <Aim mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
-                  </div>
-                  {last?.missionId === m.id && <Verdict r={last.r} />}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {s.aomMissions.length > 0 && (
+        <section className="mb-10 border border-magenta p-4 md:p-6">
+          <p className="label text-magenta">★ {s.t("aom")} · {s.lang === "ro" ? `săptămâna ${s.season.week} din 4` : `week ${s.season.week} of 4`}</p>
+          <h2 className="display neon-soft mt-1 text-5xl md:text-6xl">{artistById(s.monthArtist.artistId)?.name} · 2X</h2>
+          <p className="mt-2 text-sm text-dim">{s.lang === "ro"
+            ? "Aceleași misiuni, doar pentru artistul lunii, cu XP dublu până la finalul lunii. La final, clasamentul alege câștigătorul lunii."
+            : "The same missions, only for the artist of the month, with double XP until the month ends. Then the ranking picks the winner."}</p>
+          <MissionList missions={s.aomMissions} open={open} setOpen={setOpen} last={last} onResult={onResult} />
+        </section>
+      )}
+
+      {s.aomMissions.length > 0 && <h2 className="display mb-2 text-4xl">{s.lang === "ro" ? "Toate misiunile" : "All missions"}</h2>}
+      <MissionList missions={s.missions} open={open} setOpen={setOpen} last={last} onResult={onResult} />
 
       {s.submissions.length > 0 && (
         <section className="mt-12">
           <h2 className="display mb-4 text-4xl">{s.t("history")}</h2>
           <ul className="border-t border-line">
             {s.submissions.map((sub) => {
-              const m = s.missions.find((x) => x.id === sub.missionId);
+              const m = [...s.aomMissions, ...s.missions].find((x) => x.id === sub.missionId);
               const st = sub.result.status;
               return (
                 <li key={sub.id} className="grid grid-cols-[1fr_auto] gap-3 border-b border-line py-3">

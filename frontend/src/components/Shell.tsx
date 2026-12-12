@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
-import { seasonInfo } from "@/lib/season";
 import { USE_MOCK } from "@/lib/api";
 import type { DictKey } from "@/lib/i18n";
 import { Counter } from "./motion";
@@ -44,7 +43,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const s = useStore();
   const path = usePathname();
   const router = useRouter();
-  const season = seasonInfo();
+  const season = s.season;
   const isAdmin = path.startsWith("/admin");
   const nav = isAdmin ? ADMIN_NAV : FAN_NAV;
   const active = (href: string) => (href === "/" || href === "/admin" ? path === href : path.startsWith(href));

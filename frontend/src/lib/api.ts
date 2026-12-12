@@ -145,6 +145,33 @@ export async function checkLink(input: { mission: Mission; url: string; handles:
         reason: { ro: "Linkul nu e de pe TikTok, YouTube, Instagram sau Facebook.", en: "The link isn't from TikTok, YouTube, Instagram or Facebook." } };
 }
 
+// ---------- TikTok (backend/app/tiktok.py) ----------
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`);
+  if (!res.ok) throw new Error(`${path} failed with ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+export type TikTokVideo = { id: string; caption: string; cover: string; url: string; created: number };
+export type TikTokResult = ValidationResult & { found: boolean; video?: TikTokVideo | null; scanned: number; account: string };
+
+export const tiktokStatus = () =>
+  USE_MOCK ? Promise.resolve({ configured: false, redirectUri: null }) : getJson<{ configured: boolean; redirectUri: string | null }>("/api/tiktok/status");
+export const tiktokLoginUrl = () => getJson<{ url: string }>("/api/tiktok/login");
+export const tiktokExchange = (code: string, state: string) =>
+  post<{ session: string; displayName: string; avatar: string }>("/api/tiktok/exchange", { code, state });
+
+/** Finds the fan's new video for this mission among their latest TikTok videos; the AI checks it. */
+export const tiktokVerify = (session: string, mission: Mission) =>
+  post<TikTokResult>("/api/tiktok/verify", {
+    session, missionId: mission.id, missionType: mission.type, song: mission.song ?? "",
+    mission: {
+      title: releaseOf(mission), description: mission.description.en, artist: artistOf(mission),
+      xp: mission.xp, coins: mission.coins, multiplier: mission.multiplier,
+    },
+  });
+
 export async function reviewSubmission(submissionId: string, decision: "approved" | "rejected") {
   if (!USE_MOCK) {
     try {

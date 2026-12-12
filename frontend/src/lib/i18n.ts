@@ -26,7 +26,7 @@ const dict = {
   week: { ro: "Săpt.", en: "Week" },
 
   // Discover
-  mystery_kicker: { ro: "Artistul misterios al săptămânii", en: "Mystery artist of the week" },
+  mystery_kicker: { ro: "Artistul misterios al lunii", en: "Mystery artist of the month" },
   mystery_title: { ro: "Cine urmează?", en: "Who's next?" },
   mystery_hint: { ro: "Indiciul", en: "Hint" },
   mystery_locked: { ro: "Se deschide", en: "Unlocks" },

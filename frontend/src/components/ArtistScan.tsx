@@ -1,7 +1,7 @@
 "use client";
 
 // Artist presentation: a curved, draggable 3D carousel of backlit "portrait" cards,
-// framed like a scanner HUD (fps, date, timer, counter) with a pixel-dissolve on change.
+// framed by corner marks, with a pixel-dissolve on change.
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,6 +11,8 @@ import type { Artist } from "@/lib/types";
 import { reducedMotion } from "./motion";
 import { Scramble } from "./Scramble";
 import { sfx } from "@/lib/sfx";
+import { LATEST } from "@/lib/latest";
+import { TrackPlayer } from "./TrackPlayer";
 
 const CELLS = 48; // 6 x 8 dissolve grid on the active card
 
@@ -56,8 +58,6 @@ export function ArtistScan() {
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const cells = useRef<HTMLDivElement>(null);
-  const fpsEl = useRef<HTMLSpanElement>(null);
-  const timeEl = useRef<HTMLSpanElement>(null);
   const pos = useRef({ value: 0 });
   const activeRef = useRef(0);
 
@@ -186,32 +186,7 @@ export function ArtistScan() {
     };
   }, [layout, goTo, n]);
 
-  // HUD: live fps and a running timer, written straight to the DOM (no re-render).
-  useEffect(() => {
-    let raf = 0, frames = 0, last = performance.now();
-    const t0 = last;
-    const tick = (now: number) => {
-      frames++;
-      if (now - last > 500) {
-        if (fpsEl.current) fpsEl.current.textContent = `${Math.round((frames * 1000) / (now - last))} fps`;
-        frames = 0; last = now;
-      }
-      if (timeEl.current) {
-        const t = (now - t0) / 1000;
-        const mm = String(Math.floor(t / 60)).padStart(2, "0");
-        const ss = String(Math.floor(t % 60)).padStart(2, "0");
-        const cs = String(Math.floor((t * 100) % 100)).padStart(2, "0");
-        timeEl.current.textContent = `[ ${mm} : ${ss} : ${cs} ]`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   const a = list[active];
-  const today = new Date();
-  const date = `[ ${String(today.getDate()).padStart(2, "0")} / ${String(today.getMonth() + 1).padStart(2, "0")} / ${String(today.getFullYear()).slice(2)} ]`;
   const ro = s.lang === "ro";
 
   return (
@@ -234,22 +209,18 @@ export function ArtistScan() {
           {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"].map((c) => (
             <span key={c} className={`absolute h-5 w-5 border-paper/50 ${c}`} />
           ))}
-          <span ref={fpsEl} className="label absolute left-3 top-2 text-[10px] text-dim">60 fps</span>
-          <span className="label absolute bottom-2 left-3 text-[10px] text-dim">{date}</span>
-          <span ref={timeEl} className="label absolute bottom-2 right-3 text-[10px] text-dim">[ 00 : 00 : 00 ]</span>
         </div>
 
         {/* counter + segmented controls */}
-        <div className="relative z-10 flex flex-col items-center gap-2 pt-6 sm:pt-8">
-          <span className="label text-[11px] text-paper/80">[ {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} ]</span>
+        <div className="relative z-10 flex flex-col items-center gap-2 pt-4 sm:pt-6">
+          <h2 className="pointer-events-none mb-2 select-none text-center font-[family-name:var(--font-anton)] text-[clamp(2.6rem,9vw,7rem)] uppercase leading-[0.9] neon-outline">
+            {ro ? "Descoperă artiștii" : "Discover the artists"}
+          </h2>
           <div data-noscan className="flex items-stretch overflow-hidden rounded-md border border-line bg-ink-2/80 text-[11px] backdrop-blur">
             <button onClick={() => step(-1)} aria-label={ro ? "Artistul anterior" : "Previous artist"} className="px-3 py-1.5 hover:bg-line">‹</button>
             <button onClick={() => step(1)} aria-label={ro ? "Artistul următor" : "Next artist"} className="border-r border-line px-3 py-1.5 hover:bg-line">›</button>
             <span className="label px-3 py-1.5 text-paper/80">Global Records</span>
           </div>
-          <h2 className="pointer-events-none mt-2 select-none text-center font-[family-name:var(--font-anton)] text-[clamp(2.6rem,9vw,7rem)] uppercase leading-[0.9] neon-outline">
-            {ro ? "Scanează artiștii" : "Scan the artists"}
-          </h2>
         </div>
 
         {/* carousel */}
@@ -298,6 +269,7 @@ export function ArtistScan() {
               {a.id === aom && <span className="text-magenta">[ ★ {ro ? "Artistul lunii" : "Artist of the month"} · 2X XP ]</span>}
             </p>
             <p className="max-w-md text-sm text-dim">{s.p(a.bio)}</p>
+            {LATEST[a.id] && <TrackPlayer key={a.id} track={LATEST[a.id]} ro={ro} />}
             <div className="flex gap-2">
               <Link href="/missions" className="btn btn-hot text-xs">{ro ? "Misiuni" : "Missions"} →</Link>
               <Link href="/play" className="btn text-xs">{ro ? "Joacă" : "Play"}</Link>

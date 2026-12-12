@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { GAME_INFO, SCHEDULE, WEEKDAYS, dailyGame, weekIndex, weekLabel, type Round } from "@/lib/games";
+import { GAME_INFO, SCHEDULE, WEEKDAYS, dailyGame, type Round } from "@/lib/games";
+import { DemoWeek } from "@/components/DemoWeek";
 import { Reveal } from "@/components/motion";
 import { burst } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
@@ -161,7 +162,6 @@ const short = (d: string) => d.slice(0, 2);
 
 export default function Play() {
   const s = useStore();
-  const [weekOffset, setWeekOffset] = useState(0);
   const [open, setOpen] = useState(false);
   const [puzzleDone, setPuzzleDone] = useState(false);
   const [result, setResult] = useState<{ xp: number } | null>(null);
@@ -170,7 +170,7 @@ export default function Play() {
   if (!s.ready) return null;
 
   const day = s.day;
-  const week = weekIndex() + weekOffset;
+  const week = s.week;
   const game = dailyGame(day, week);
   const info = GAME_INFO[game.kind];
   const key = `${game.kind}-${week}`;
@@ -207,10 +207,7 @@ export default function Play() {
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <span className="label mr-2 text-dim">{s.t("demo_week")}</span>
-          <button onClick={() => { setWeekOffset(weekOffset - 1); reset(); }} className="label border border-line px-2 py-1 text-dim hover:text-paper" aria-label="Previous week">←</button>
-          <span className="label border border-magenta px-2 py-1 text-magenta">{s.t("week")} {weekLabel(week)}</span>
-          <button onClick={() => { setWeekOffset(weekOffset + 1); reset(); }} className="label border border-line px-2 py-1 text-dim hover:text-paper" aria-label="Next week">→</button>
+          <DemoWeek onChange={reset} />
         </div>
       </div>
 

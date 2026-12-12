@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { DemoWeek } from "@/components/DemoWeek";
 import { useStore } from "@/lib/store";
-import { ARTISTS, GR_ARTISTS } from "@/lib/mock";
+import { ARTISTS, GR_ARTISTS, artistById } from "@/lib/mock";
 import { Reveal } from "@/components/motion";
 import type { Mission, MissionType } from "@/lib/types";
 
@@ -62,30 +63,26 @@ function ArtistOfMonth() {
   const s = useStore();
   const ro = s.lang === "ro";
   const aom = s.monthArtist;
-  const set = (p: Partial<typeof aom>) => s.patch({ monthArtist: { ...aom, ...p } });
+  const steps = ro
+    ? ["Săpt. 1 · secret", "Săpt. 2 · un indiciu pe zi pe Discover", "Săpt. 3 · anunț + misiuni 2X", "Săpt. 4 · misiuni 2X, apoi câștigătorul lunii"]
+    : ["Wk 1 · secret", "Wk 2 · one hint a day on Discover", "Wk 3 · announced + 2X missions", "Wk 4 · 2X missions, then the winner"];
   return (
     <div className="space-y-4 border border-magenta p-5 lg:col-span-2">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="display text-4xl">★ {s.t("aom")}</h2>
+        <h2 className="display text-4xl">★ {s.t("aom")}: {artistById(aom.artistId)?.name}</h2>
         <span className={`label ${aom.announced ? "text-magenta" : "text-dim"}`}>
-          {aom.announced ? (ro ? "Anunțat · XP dublu activ" : "Announced · double XP on") : (ro ? "Secret până la anunț" : "Secret until announced")}
+          {aom.announced ? (ro ? "Anunțat · XP dublu activ" : "Announced · double XP on") : (ro ? "Secret până în săptămâna 3" : "Secret until week 3")}
         </span>
       </div>
-      <p className="text-sm text-dim">
-        {ro ? "Doar misiunile artistului lunii dau XP dublu, și doar după anunț. Până atunci fanii văd doar data anunțului."
-          : "Only the artist of the month's missions give double XP, and only after the announcement. Until then fans only see the date."}
-      </p>
-      <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-        <label><span className="label mb-2 block text-dim">{ro ? "Artist" : "Artist"}</span>
-          <select className="field" value={aom.artistId} onChange={(e) => set({ artistId: e.target.value })}>
-            {GR_ARTISTS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select></label>
-        <label><span className="label mb-2 block text-dim">{ro ? "Data anunțului" : "Announcement date"}</span>
-          <input type="date" className="field" value={aom.announceOn} onChange={(e) => set({ announceOn: e.target.value })} /></label>
-        <button type="button" onClick={() => set({ announced: !aom.announced })} className={`btn ${aom.announced ? "" : "btn-hot"}`}>
-          {aom.announced ? (ro ? "Retrage anunțul" : "Undo announcement") : (ro ? "Anunță acum" : "Announce now")}
-        </button>
-      </div>
+      <p className="text-sm text-dim">{ro
+        ? "Artistul lunii e artistul misterios de mai jos: îl schimbi acolo, împreună cu indiciile."
+        : "The artist of the month is the mystery artist below: change it there, with the hints."}</p>
+      <ol className="grid gap-2 sm:grid-cols-4">
+        {steps.map((t, i) => (
+          <li key={t} className={`border p-3 text-sm ${s.season.week === i + 1 ? "border-magenta text-paper" : "border-line text-dim"}`}>{t}</li>
+        ))}
+      </ol>
+      <DemoWeek />
     </div>
   );
 }
@@ -99,14 +96,14 @@ function MysteryForm() {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (hints.some((h) => !h.trim())) return setMsg({ ok: false, text: s.t("fill_all") });
-    s.patch((st) => ({
+    s.patch({
       mystery: {
-        ...st.mystery,
+        ...s.mystery, // this week (id "W<week>"), so the team's version replaces the generated one
         answerArtistId: answer,
-        hints: hints.map((h, i) => (h === s.p(st.mystery.hints[i]) ? st.mystery.hints[i] : { ro: h, en: h })),
+        hints: hints.map((h, i) => (h === s.p(s.mystery.hints[i]) ? s.mystery.hints[i] : { ro: h, en: h })),
       },
       guess: null,
-    }));
+    });
     setMsg({ ok: true, text: s.t("saved") });
   };
 

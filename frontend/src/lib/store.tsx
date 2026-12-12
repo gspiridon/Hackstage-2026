@@ -2,6 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { MISSIONS, MYSTERY, GUESS_XP, artistById, GR_ARTISTS } from "./mock";
+import { mysteryFor } from "./mystery";
+import { weekIndex } from "./games";
+import { seasonInfo } from "./season";
 import { translate, pick, type DictKey } from "./i18n";
 import { setSoundEnabled } from "./sfx";
 import { hashPassword, type Account, type Socials } from "./social";
@@ -17,6 +20,8 @@ type State = {
   xp: number;
   coins: number;
   demoDay: number | null; // 1..7 override for the demo, null = real weekday
+  /** 1..4 week of the season, for the demo; null = the real week. */
+  demoWeek: number | null;
   guess: Guess | null;
   gamesPlayed: Record<string, string>; // "<game>-<week>" -> date played
   submissions: Submission[];
@@ -27,6 +32,7 @@ type State = {
   collab?: [string, string];
   sessionArtist?: string;
   extraMissions: Mission[];
+  /** Mystery artist set by the team for one season (id "S<season>"); other seasons use mysteryFor(season). */
   mystery: MysteryWeek;
   /**
    * Artist of the month: the only artist whose missions give double XP, and only once announced.
@@ -41,6 +47,8 @@ type State = {
   simFeed: OfficialEvent[];
   /** Official-account events already used as proof, so one post counts once. */
   usedEvents: string[];
+  /** TikTok connected through Login Kit: the token stays on the server, this is only its session id. */
+  tiktok: { session: string; name: string; avatar: string } | null;
 };
 
 const INITIAL: State = {
@@ -50,6 +58,7 @@ const INITIAL: State = {
   xp: 2250,
   coins: 900,
   demoDay: null,
+  demoWeek: null,
   guess: null,
   gamesPlayed: {},
   submissions: [],
@@ -62,6 +71,7 @@ const INITIAL: State = {
   accounts: [],
   simFeed: [],
   usedEvents: [],
+  tiktok: null,
 };
 
 export const ME = { id: "me", name: "tu.fanstage" };
@@ -119,7 +129,20 @@ function useStoreValue() {
   const p = useCallback((x: Text) => pick(lang, x), [lang]);
 
   const day = state.demoDay ?? realWeekday();
-  const aom = state.monthArtist;
+  // The season lasts 4 weeks: 1 the artist of the month is secret, 2 daily hints (guess it on Discover),
+  // 3-4 announced: a parallel set of missions for that artist gives double XP. Then the monthly winner.
+  const season = seasonInfo();
+  const seasonWeek = state.demoWeek && state.demoWeek >= 1 && state.demoWeek <= 4 ? state.demoWeek : season.week;
+  const week = weekIndex() - (season.week - 1) + (seasonWeek - 1); // calendar week, for the Play games
+  const mystery = useMemo(
+    () => (state.mystery.id === `S${season.number}` ? state.mystery : mysteryFor(season.number)),
+    [state.mystery, season.number],
+  );
+  const aom = useMemo(() => {
+    const start = new Date();
+    start.setDate(start.getDate() - (season.week - 1) * 7 - ((start.getDay() + 6) % 7) + 14);
+    return { artistId: mystery.answerArtistId, announced: seasonWeek >= 3, announceOn: start.toISOString().slice(0, 10) };
+  }, [mystery.answerArtistId, seasonWeek, season.week]);
   const missions = useMemo(
     () => [...state.extraMissions, ...MISSIONS].map((m) => ({
       ...m,
@@ -129,10 +152,16 @@ function useStoreValue() {
   );
   const level = Math.floor(state.xp / 1000) + 1;
 
-  /** The mission aimed at the artist and song the fan picked: double XP for the announced artist of the month. */
+  /** The general missions again, aimed at the announced artist of the month, with double XP (weeks 3-4). */
+  const aomMissions = useMemo(
+    () => (aom.announced ? MISSIONS.map((m) => ({ ...m, id: `aom-${m.id}`, artistId: aom.artistId, multiplier: 2 as const })) : []),
+    [aom.announced, aom.artistId],
+  );
+
+  /** The mission aimed at the artist and song the fan picked. Double XP only in the artist of the month's own missions. */
   const aimMission = (m: Mission, artistId: string, song?: string): Mission => ({
     ...m, artistId, song: song?.trim() || undefined,
-    multiplier: aom.announced && artistId === aom.artistId ? 2 : 1,
+    multiplier: aom.announced && m.artistId === aom.artistId && artistId === aom.artistId ? 2 : 1,
   });
 
   /** g = "<game kind>-<week index>", so the demo week switcher can replay a weekday. */
@@ -143,12 +172,12 @@ function useStoreValue() {
   };
 
   const submitGuess = (value: string) => {
-    const answer = artistById(state.mystery.answerArtistId);
+    const answer = artistById(mystery.answerArtistId);
     const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
     const correct = !!answer && norm(answer.name) === norm(value);
     const d = Math.min(day, 6);
     const xp = correct ? GUESS_XP[d - 1] : 0;
-    const guess: Guess = { weekId: state.mystery.id, value, day: d, correct, xp };
+    const guess: Guess = { weekId: mystery.id, value, day: d, correct, xp };
     patch({ guess });
     if (correct) give(xp, 50);
     return guess;
@@ -190,7 +219,7 @@ function useStoreValue() {
   };
 
   return {
-    ...state, ready, t, p, day, missions, level, award, give, patch, aimMission,
+    ...state, mystery, monthArtist: aom, aomMissions, season: { ...season, week: seasonWeek, daysLeft: state.demoWeek ? 28 - (seasonWeek - 1) * 7 - (day - 1) : season.daysLeft }, week, ready, t, p, day, missions, level, award, give, patch, aimMission,
     playedToday, markPlayed, submitGuess, resetDemo, artists,
     register, login, logout, saveSocials,
   };

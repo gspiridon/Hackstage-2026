@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { useStore, ME } from "@/lib/store";
-import { DEMO_FANS } from "@/lib/mock";
-import { seasonInfo } from "@/lib/season";
+import { DEMO_FANS, artistById } from "@/lib/mock";
+import { DemoWeek } from "@/components/DemoWeek";
 import { Reveal, reducedMotion } from "@/components/motion";
 import { burstFrom } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
@@ -16,7 +16,8 @@ const SEEN_KEY = "fanstage-ranking-seen-xp";
 
 export default function Ranking() {
   const s = useStore();
-  const season = seasonInfo();
+  const season = s.season;
+  const ro = s.lang === "ro";
   const list = useRef<HTMLOListElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
   // Start from the XP you had on your last visit, then animate the climb to now.
@@ -52,6 +53,9 @@ export default function Ranking() {
   const myXp = shownXp ?? s.xp;
   const rows = [...DEMO_FANS, { id: ME.id, name: s.account?.username ?? ME.name, xp: myXp }].sort((a, b) => b.xp - a.xp);
   const myRank = rows.findIndex((r) => r.id === ME.id) + 1;
+  // Week 4 = the final: the ranking picks the fan of the month.
+  const final = season.week === 4;
+  const winner = rows[0];
 
   return (
     <div>
@@ -62,6 +66,21 @@ export default function Ranking() {
         <h1 data-reveal className="display mt-3 text-[clamp(3.5rem,11vw,8rem)]">{s.t("ranking_title")}</h1>
         <p data-reveal className="mt-3 max-w-xl text-dim">{s.t("ranking_sub")}</p>
       </Reveal>
+
+      {final ? (
+        <div className="mb-8 border border-magenta bg-magenta/10 p-5">
+          <p className="label text-magenta">★ {ro ? `Câștigătorul lunii · sezonul ${String(season.number).padStart(2, "0")}` : `Fan of the month · season ${String(season.number).padStart(2, "0")}`}</p>
+          <p className="display neon mt-2 text-6xl md:text-8xl">{winner.name}</p>
+          <p className="mt-2 text-dim">{winner.xp.toLocaleString("en-US")} XP · {ro
+            ? `Primește recompensa lunii de la Global Records și o experiență cu ${artistById(s.monthArtist.artistId)?.name ?? "artistul lunii"}.`
+            : `Wins the month's Global Records reward and an experience with ${artistById(s.monthArtist.artistId)?.name ?? "the artist of the month"}.`}</p>
+        </div>
+      ) : (
+        <p className="label mb-6 text-dim">{ro
+          ? `Câștigătorul lunii se alege din clasament la finalul săptămânii 4.`
+          : `The fan of the month is picked from the ranking at the end of week 4.`}</p>
+      )}
+      <div className="mb-8"><DemoWeek /></div>
 
       <div className="mb-6 flex items-end justify-between gap-4 border-b border-line pb-6">
         <div>
