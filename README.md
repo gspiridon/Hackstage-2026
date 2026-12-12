@@ -1,5 +1,14 @@
 # FAN/STAGE · Echipa POWER
 
+<div align="center">
+
+<img src="https://readme-typing-svg.demolab.com?font=Montserrat&weight=800&size=25&pause=1000&color=FF4081&center=true&vCenter=true&repeat=false&width=750&lines=Nu+fi+doar+un+utilizator%2C+fii+un+PowerFan!" alt="Nu fi doar un utilizator, fii un PowerFan!">
+
+![FAN/STAGE](https://img.shields.io/badge/FAN%2FSTAGE-FF4081?style=for-the-badge)
+![POWER](https://img.shields.io/badge/TEAM-POWER-FF4081?style=for-the-badge)
+![HACKSTAGE](https://img.shields.io/badge/HACKSTAGE-2026-FF4081?style=for-the-badge)
+
+</div>
 
 FAN/STAGE este o aplicație-joc dedicată promovării artiștilor la început de drum, prin implicarea activă a fanilor. Fanii primesc misiuni zilnice și misiuni speciale prin care promovează pe rețelele sociale piese și artiști noi Global Records. Pentru ele câștigă puncte (duble pentru artistul lunii), urcă în niveluri și în clasament, iar **activitatea lor este verificată de AI, direct pe platformă**. Punctele se schimbă pe merch, reduceri la bilete și acces exclusiv. La finalul fiecărui sezon, liderul clasamentului propune doi artiști pentru o colaborare produsă de label (decizia finală rămâne la artiști și la label).
 
@@ -51,6 +60,10 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 
 ### Verificarea AI (funcționează acum, pe YouTube)
 
+![AI Validator](https://img.shields.io/badge/AI-VALIDATOR-FF4081?style=flat-square)
+![YouTube](https://img.shields.io/badge/YouTube-Data_API_v3-FF4081?style=flat-square)
+![Gemini](https://img.shields.io/badge/Google-Gemini-FF4081?style=flat-square)
+
 Fanul lipește linkul comentariului său de pe YouTube. Backend-ul:
 
 1. **citește comentariul de pe YouTube** prin YouTube Data API v3: autorul, clipul și textul;
@@ -97,13 +110,24 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 
 - Aceleași reguli ca pe YouTube: dovada trebuie să fie a fanului, să fie la artistul și piesa aleasă, să fie un mesaj real și pozitiv, iar fiecare link se folosește o singură dată.
 - Partea de backend pentru TikTok (logare și citirea clipurilor) e deja începută.
-  
+
 ### Monetizare
 
 - **Misiuni sponsorizate.** Un brand plătește pentru o misiune, de exemplu „Fă un clip cu piesa X și #Brand”. Fanii primesc puncte duble, iar brandul primește conținut creat de fani, verificat de AI.
 - **FAN/STAGE Pass.** Abonament lunar opțional (de exemplu 15–20 lei): puncte în plus pe misiuni, acces mai devreme la piese noi, un joc bonus pe zi și o ramă specială pe profil. Bonusul se aplică la FanCoins, pentru magazin, așa că XP-ul de clasament rămâne egal pentru toți și concursul rămâne corect.
 
 ## Tehnologii
+
+<div align="center">
+
+![Next.js](https://img.shields.io/badge/Next.js-16-FF4081?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-FF4081?style=for-the-badge&logo=react&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-FF4081?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-FF4081?style=for-the-badge&logo=fastapi&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-FF4081?style=for-the-badge&logo=supabase&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-FF4081?style=for-the-badge&logo=googlegemini&logoColor=white)
+
+</div>
 
 | Parte | Tehnologii |
 |---|---|
@@ -149,4 +173,4 @@ BACKEND_URL=http://localhost:8000
 
 ---
 
-**Echipa POWER** · HACKSTAGE 2026 · 
+**Echipa POWER** · HACKSTAGE 2026 ·
