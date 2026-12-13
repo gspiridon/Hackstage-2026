@@ -10,7 +10,7 @@
 
 </div>
 
-FAN/STAGE este o aplicație-joc dedicată promovării artiștilor la început de drum, prin implicarea activă a fanilor. Fanii primesc misiuni zilnice și misiuni speciale prin care promovează pe rețelele sociale piese și artiști noi Global Records. Pentru ele câștigă puncte (duble pentru artistul lunii), urcă în niveluri și în clasament, iar **activitatea lor este verificată de AI, direct pe platformă**. Punctele se schimbă pe merch, reduceri la bilete și acces exclusiv. La finalul fiecărui sezon, liderul clasamentului propune doi artiști pentru o colaborare produsă de label (decizia finală rămâne la artiști și la label).
+FAN/STAGE este o aplicație-joc dedicată promovării artiștilor la început de drum, prin implicarea activă a fanilor. Fanii primesc misiuni zilnice și misiuni speciale prin care promovează pe rețelele sociale piese și artiști noi Global Records. Pentru ele câștigă puncte (duble pentru artistul lunii), urcă în niveluri și în clasament, iar **activitatea lor este verificată de AI, direct pe platformă**. Punctele se schimbă pe merch, reduceri la bilete și acces exclusiv. La finalul fiecărui sezon, liderul clasamentului își alege premiul: la prima victorie, bilete backstage/VIP sau o zi surpriză în studiourile Global Records; la a doua, propunerea unei colaborări între doi artiști, o zi în studio cu artistul preferat sau trimiterea propriei piese la label pentru feedback (vezi *Premiile câștigătorului*).
 
 Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 
@@ -45,7 +45,18 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 1. **Misiuni.** Fanul alege artistul și piesa pe care le promovează: comentează la clipul piesei, postează un clip cu ea, o distribuie sau merge la concert.
 2. **Verificare AI.** Trimite linkul dovezii. Backend-ul citește dovada direct de pe platformă și o verifică (vezi mai jos).
 3. **Puncte și niveluri.** XP pentru clasament, FanCoins pentru magazin și 13 badge-uri pe profil.
-4. **Premii.** Merch, bilete, album semnat, acces exclusiv. Câștigătorul sezonului propune o colaborare.
+4. **Premii.** Merch, bilete, album semnat, acces exclusiv. Câștigătorul sezonului își alege un premiu mare (vezi mai jos).
+
+### Premiile câștigătorului
+
+Fanul lunii alege **una** dintre variante. Cu fiecare sezon câștigat se deblochează premii mai mari:
+
+| Victoria | Variante |
+|---|---|
+| **Prima victorie** | **Backstage / VIP, 2 bilete** la concertul unui artist ales de el · **O zi surpriză la studio**: o zi aleasă la întâmplare în studiourile Global Records, fără să știe ce artiști va întâlni |
+| **A doua victorie** | **Propune o colaborare**: alege doi artiști Global Records pe care vrea să-i audă împreună · **În studio cu artistul tău**: petrece timp în studio cât artistul înregistrează · **Trimite-ți piesa la label**: trimite o piesă proprie echipei A&R și primește feedback scris |
+
+Pentru colaborări și sesiuni de studio, decizia finală rămâne la artiști și la label.
 
 ### Sezonul de 4 săptămâni
 
@@ -54,7 +65,7 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 | **S1 · Artist secret** | Sezonul începe, artistul lunii e un mister. |
 | **S2 · Indicii zilnice** | Câte un indiciu pe zi, luat din piesele reale ale artistului. Cine ghicește primul ia mai multe puncte. |
 | **S3 · Anunț + 2X** | Artistul e dezvăluit. Apare o rubrică de misiuni doar pentru el, cu **puncte duble**. |
-| **S4 · Finala** | Continuă misiunile 2X. La final se alege **fanul lunii**, care propune doi artiști pentru o colaborare. |
+| **S4 · Finala** | Continuă misiunile 2X. La final se alege **fanul lunii**, care își alege premiul (vezi *Premiile câștigătorului*). |
 
 În aplicație, butoanele **S1–S4** permit juriului să vadă fiecare săptămână fără să aștepte o lună.
 
@@ -122,14 +133,14 @@ Dacă fanul nu are niciun clip nou, misiunea e respinsă cu un mesaj clar, făr�
   - Dacă trec, clipul ajunge la echipă: **aprobarea finală o dă un om**, pentru că brandul plătește pentru conținut.
   - În **Admin → Campanii sponsorizate**, brandul vede un raport: clipuri aprobate, obiectiv, buget și **cost pe clip**.
 - **FAN/STAGE Pass** (19 lei/lună, plată simulată). Dă **+50% FanCoins** pe misiuni și **un joc bonus pe zi**. Bonusul e doar la FanCoins, nu la XP, așa că clasamentul rămâne corect pentru toți.
-- **Premiu pentru 2 luni de activitate: „Trimite-ți piesa la label”.** Fanul care face și muzică trimite o piesă la echipa A&R Global Records și primește feedback. Platforma ajută și la descoperirea artiștilor noi dintre fani.
+- **Premiu la a doua victorie: „Trimite-ți piesa la label”.** Fanul care face și muzică trimite o piesă la echipa A&R Global Records și primește feedback scris. Platforma ajută și la descoperirea artiștilor noi dintre fani.
 
 ## Avantajele aplicației
 
 - **Verificare reală, nu pe încredere.** AI-ul citește dovada direct de pe platformă (autorul, clipul, piesa, textul), nu din screenshoturi care se pot falsifica. Punctele ajung doar la activitate reală.
 - **Promovare organică, de la oameni reali.** Comentariile și clipurile vin de la fani adevărați, cu cuvintele lor. Algoritmii rețelelor sociale răsplătesc exact acest tip de activitate.
 - **Reflector pe artiștii noi.** Sezonul cu artistul misterios și misiunile cu puncte duble mută atenția fanilor de pe numele mari pe artiștii la început de drum.
-- **Fanii sunt răsplătiți concret.** Merch, bilete, album semnat, acces exclusiv și, pentru câștigătorul sezonului, propunerea unei colaborări.
+- **Fanii sunt răsplătiți concret.** Merch, bilete, album semnat, acces exclusiv și, pentru câștigătorul sezonului, premii mari la alegere: backstage, o zi la studio, o colaborare propusă de el sau feedback de la label pe piesa lui.
 - **Motiv să revii zilnic.** Joc nou în fiecare zi, indiciul zilei, fragmente din cele mai noi piese, badge-uri și clasament.
 - **Date utile pentru label.** Global Records vede ce artiști și ce piese prind la public, chiar înainte de lansare, și cine sunt fanii cei mai activi.
 - **Cost mic.** Promovare mai ieftină decât reclamele plătite. Verificarea AI costă fracțiuni de cent pe dovadă.
