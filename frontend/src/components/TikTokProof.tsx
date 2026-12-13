@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useStore, ME } from "@/lib/store";
 import { tiktokLoginUrl, tiktokStatus, tiktokVerify, USE_MOCK, type TikTokVideo } from "@/lib/api";
 import { forgetTikTok, readTikTok, setReturnTo, type TikTokLink } from "@/lib/tiktok";
+import { sponsorGate } from "@/lib/sponsor";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
 /** Proof on TikTok: the fan connects their account (TikTok's own login), we read their latest public videos
@@ -51,8 +52,9 @@ export function TikTokProof({ mission, onResult }: { mission: Mission; onResult:
     if (!link) return;
     setBusy(true); setError(""); setVideo(null);
     try {
-      const { video: v, found, scanned, account, ...result } = await tiktokVerify(link.session, mission);
+      const { video: v, found, scanned, account, ...raw } = await tiktokVerify(link.session, mission);
       void found; void scanned; void account;
+      const result = sponsorGate(mission, raw, v ? v.caption ?? "" : undefined);
       setVideo(v ?? null);
       const sub: Submission = {
         id: crypto.randomUUID(), userId: ME.id, userName: s.account?.username ?? ME.name, missionId: mission.id,

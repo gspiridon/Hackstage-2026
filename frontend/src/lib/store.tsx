@@ -49,6 +49,8 @@ type State = {
   usedEvents: string[];
   /** TikTok connected through Login Kit: the token stays on the server, this is only its session id. */
   tiktok: { session: string; name: string; avatar: string } | null;
+  /** FAN/STAGE Pass (simulated subscription, no real payment in the demo): date it was turned on. */
+  pass: { since: string } | null;
 };
 
 const INITIAL: State = {
@@ -72,6 +74,7 @@ const INITIAL: State = {
   simFeed: [],
   usedEvents: [],
   tiktok: null,
+  pass: null,
 };
 
 export const ME = { id: "me", name: "tu.fanstage" };

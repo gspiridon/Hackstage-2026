@@ -18,6 +18,7 @@ import { AutoVerify } from "@/components/AutoVerify";
 import { LinkProof } from "@/components/LinkProof";
 import { TikTokProof } from "@/components/TikTokProof";
 import { readImage } from "@/lib/image";
+import { sponsorGate, withPass, AD_LABELS } from "@/lib/sponsor";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
 type Check = { k: keyof ValidationResult["checks"]; label: { ro: string; en: string }; good: boolean };
@@ -75,7 +76,8 @@ function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: Va
     setBusy(true);
     try {
       const previousTexts = s.submissions.filter((x) => x.text).map((x) => x.text!);
-      const result = await validateSubmission({ userId: ME.id, mission, text, imageDataUrl: image, link, code, previousTexts });
+      // A screenshot carries no caption we can read: for a sponsored mission the team checks the hashtags.
+      const result = sponsorGate(mission, await validateSubmission({ userId: ME.id, mission, text, imageDataUrl: image, link, code, previousTexts }), text.trim() || undefined);
       const sub: Submission = {
         id: crypto.randomUUID(), userId: ME.id, userName: ME.name, missionId: mission.id,
         text: text || undefined, imageDataUrl: image, link: link || undefined, code: code || undefined,
@@ -134,7 +136,16 @@ function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: Va
   );
 }
 
-function Verdict({ r, type }: { r: ValidationResult; type: Mission["type"] }) {
+/** The checks shown for a mission: its type's, plus the brand checks on a sponsored one. */
+const checksFor = (m: Mission): Check[] => [
+  ...CHECKS[m.type],
+  ...(m.sponsor ? [
+    chk("brand", `Hashtag brand ${m.sponsor.hashtag}`, `Brand hashtag ${m.sponsor.hashtag}`, true),
+    chk("disclosure", "Marcat ca reclamă (#ad / #publicitate)", "Labelled as an ad (#ad / #publicitate)", true),
+  ] : []),
+];
+
+function Verdict({ r, mission }: { r: ValidationResult; mission: Mission }) {
   const s = useStore();
   const color = r.status === "approved" ? "text-magenta border-magenta" : r.status === "rejected" ? "text-alert border-alert" : "text-paper border-paper";
   return (
@@ -143,11 +154,14 @@ function Verdict({ r, type }: { r: ValidationResult; type: Mission["type"] }) {
       <p className="mt-1 text-paper">{s.p(r.reason)}</p>
       <p className="label mt-4 text-dim">{s.t("ai_checks")}</p>
       <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-        {CHECKS[type].map((c) => {
-          const ok = r.checks[c.k] === c.good;
+        {checksFor(mission).map((c) => {
+          const v = r.checks[c.k];
+          // Brand checks we couldn't read (screenshot) are left to the team.
+          const mark = v === undefined ? "…" : v === c.good ? "✓" : "✕";
           return (
             <li key={c.k} className="label flex gap-2 text-paper">
-              <span className={ok ? "text-magenta" : "text-alert"}>{ok ? "✓" : "✕"}</span>{s.p(c.label)}
+              <span className={mark === "✓" ? "text-magenta" : mark === "✕" ? "text-alert" : "text-dim"}>{mark}</span>{s.p(c.label)}
+              {mark === "…" && <span className="text-dim">({s.lang === "ro" ? "echipa" : "team"})</span>}
             </li>
           );
         })}
@@ -274,6 +288,24 @@ function Aim({ mission, onResult }: { mission: Mission; onResult: (r: Validation
   );
 }
 
+/** What a sponsored mission asks for on top of the video: the brand's hashtag and the ad label. */
+function SponsorBox({ m }: { m: Mission }) {
+  const s = useStore();
+  const ro = s.lang === "ro";
+  const sp = m.sponsor!;
+  return (
+    <div className="space-y-2 border border-magenta/60 bg-magenta/5 p-4 text-sm">
+      <p className="label text-magenta">{ro ? "Sponsorizat de" : "Sponsored by"} {sp.brand}</p>
+      <p>{ro ? "Pune în descrierea clipului:" : "Put in your video's caption:"}{" "}
+        <span className="font-mono text-magenta">{sp.hashtag}</span> {ro ? "și" : "and"}{" "}
+        <span className="font-mono text-magenta">{AD_LABELS.slice(0, 3).join(" / ")}</span></p>
+      <p className="text-dim">{ro
+        ? "Conținutul plătit se marchează clar ca reclamă. AI-ul verifică clipul și hashtag-urile, apoi echipa Global Records confirmă înainte să primești FanCoins."
+        : "Paid content is clearly labelled as an ad. The AI checks the video and hashtags, then the Global Records team confirms before you get FanCoins."}</p>
+    </div>
+  );
+}
+
 function Locked({ type }: { type: Mission["type"] }) {
   const s = useStore();
   const a = missionAccess(type, s.account);
@@ -314,6 +346,7 @@ function MissionList({ missions, open, setOpen, last, onResult }: {
               </span>
               <span className="flex flex-col items-end gap-1">
                 {m.multiplier === 2 && <span className="label bg-magenta px-2 py-0.5 text-ink">{s.t("double_xp")}</span>}
+                {m.sponsor && <span className="label border border-magenta px-2 py-0.5 text-magenta">{s.lang === "ro" ? "Sponsorizat" : "Sponsored"} · FC ×2</span>}
                 <span className="label text-dim">+{m.xp * m.multiplier} XP</span>
               </span>
             </button>
@@ -321,9 +354,10 @@ function MissionList({ missions, open, setOpen, last, onResult }: {
               <div className="grid gap-6 pb-8 md:grid-cols-2 md:pl-[3.25rem]">
                 <div className="space-y-4">
                   <p className="text-dim">{s.p(m.description)}</p>
+                  {m.sponsor && <SponsorBox m={m} />}
                   {access.ok ? <Aim mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
                 </div>
-                {last?.missionId === m.id && <Verdict r={last.r} type={m.type} />}
+                {last?.missionId === m.id && <Verdict r={last.r} mission={m} />}
               </div>
             )}
           </li>
@@ -354,7 +388,7 @@ export default function Missions() {
   };
   const { give } = s;
   const closeStamp = (r: ValidationResult) => {
-    if (r.status === "approved") give(r.xpAwarded, r.coinsAwarded);
+    if (r.status === "approved") give(r.xpAwarded, withPass(r.coinsAwarded, !!s.pass));
     setStamp(null);
   };
 
@@ -364,7 +398,7 @@ export default function Missions() {
         <Stamp
           status={stamp.status}
           label={s.t(`status_${stamp.status}`)}
-          sub={stamp.status === "approved" ? `+${stamp.xpAwarded} XP · +${stamp.coinsAwarded} FC` : s.p(stamp.reason)}
+          sub={stamp.status === "approved" ? `+${stamp.xpAwarded} XP · +${withPass(stamp.coinsAwarded, !!s.pass)} FC${s.pass ? " (Pass)" : ""}` : s.p(stamp.reason)}
           onDone={() => closeStamp(stamp)}
         />
       )}

@@ -6,6 +6,52 @@ import { Reveal } from "@/components/motion";
 import { ShopArt } from "@/components/ShopArt";
 import { burstFrom } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
+import { PASS } from "@/lib/sponsor";
+
+/** FAN/STAGE Pass: an optional monthly subscription. Simulated: no real payment in the demo. */
+function PassCard() {
+  const s = useStore();
+  const ro = s.lang === "ro";
+  const on = !!s.pass;
+  const perks: [string, string][] = ro ? [
+    [`+${PASS.coinBonus * 100}% FanCoins`, "la fiecare misiune aprobată, pentru magazin"],
+    ["Ramă și insignă PASS", "pe profilul tău"],
+    ["XP egal pentru toți", "clasamentul rămâne corect: Pass-ul nu dă XP în plus"],
+    ["În curând", "acces mai devreme la piese noi, un joc bonus pe zi"],
+  ] : [
+    [`+${PASS.coinBonus * 100}% FanCoins`, "on every approved mission, for the shop"],
+    ["PASS frame and badge", "on your profile"],
+    ["Equal XP for everyone", "the ranking stays fair: the Pass gives no extra XP"],
+    ["Coming soon", "early access to new songs, a bonus game a day"],
+  ];
+  const toggle = () => {
+    if (!on) sfx.coin();
+    s.patch({ pass: on ? null : { since: new Date().toISOString() } });
+  };
+  return (
+    <section className={`mb-10 grid gap-6 border p-5 md:grid-cols-[1fr_auto] md:items-end md:p-8 ${on ? "border-magenta bg-magenta/10" : "border-line"}`}>
+      <div>
+        <p className="label text-magenta">FAN/STAGE Pass · {ro ? "abonament opțional" : "optional subscription"}</p>
+        <h2 className="display mt-2 text-5xl md:text-6xl">{PASS.priceLei} lei <span className="label text-dim">/ {ro ? "lună" : "month"}</span></h2>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {perks.map(([a, b]) => (
+            <li key={a} className="text-sm"><span className="text-magenta">✓</span> <span className="text-paper">{a}</span> <span className="text-dim">· {b}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-col items-start gap-2 md:items-end">
+        <button onClick={toggle} className={`btn ${on ? "" : "btn-hot"}`}>
+          {on ? (ro ? "Anulează Pass-ul" : "Cancel the Pass") : (ro ? "Activează Pass-ul" : "Turn on the Pass")}
+        </button>
+        <p className="label max-w-[16rem] text-[11px] text-dim md:text-right">
+          {on
+            ? (ro ? `✓ Activ din ${new Date(s.pass!.since).toLocaleDateString("ro-RO")}` : `✓ Active since ${new Date(s.pass!.since).toLocaleDateString("en-GB")}`)
+            : (ro ? "Demo: simulare, fără plată reală." : "Demo: simulated, no real payment.")}
+        </p>
+      </div>
+    </section>
+  );
+}
 
 const CATEGORY: Record<string, { ro: string; en: string }> = {
   merch: { ro: "merch", en: "merch" }, concert: { ro: "concert", en: "concert" }, festival: { ro: "festival", en: "festival" },
@@ -31,6 +77,8 @@ export default function Shop() {
         </div>
         <p data-reveal className="display text-6xl text-magenta">{s.coins.toLocaleString("en-US")} <span className="label text-dim">FC</span></p>
       </Reveal>
+
+      <PassCard />
 
       <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
         {SHOP.map((item, i) => {

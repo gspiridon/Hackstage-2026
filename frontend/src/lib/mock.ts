@@ -154,6 +154,13 @@ export const MISSIONS: Mission[] = [
   { id: "m3", type: "sound", multiplier: 1, xp: 120, coins: 40,
     title: { ro: "Fă un clip cu sunetul unei piese", en: "Make a video with a song's sound" },
     description: { ro: "Fă un TikTok sau Reel original pe o piesă Global Records. Îl găsim automat printre clipurile tale publice, sau trimiți linkul și un screenshot.", en: "Make an original TikTok or Reel with a Global Records song. We find it among your public videos, or you send the link and a screenshot." } },
+  { id: "m7", type: "sound", multiplier: 1, xp: 120, coins: 80,
+    sponsor: { brand: "Volta Energy (demo)", hashtag: "#VoltaVibes", budget: 15000, goal: 50 },
+    title: { ro: "Campanie: vara pe repeat", en: "Campaign: summer on repeat" },
+    description: {
+      ro: "Misiune sponsorizată de Volta Energy (brand fictiv, demo). Fă un TikTok original pe o piesă Global Records și pune în descriere #VoltaVibes și marcajul de reclamă (#ad, #publicitate sau #reclama). AI-ul verifică clipul și hashtag-urile, apoi echipa confirmă. FanCoins duble.",
+      en: "Sponsored by Volta Energy (fictional brand, demo). Make an original TikTok with a Global Records song and put #VoltaVibes and an ad label (#ad, #publicitate or #reclama) in the caption. The AI checks the video and hashtags, then the team confirms. Double FanCoins.",
+    } },
   { id: "m4", type: "ticket", multiplier: 1, xp: 200, coins: 60,
     title: { ro: "Fii la un concert", en: "Be at a show" },
     description: { ro: "Introdu codul de pe biletul tău. Demo: încearcă GR-2026-DEMO.", en: "Enter the code from your ticket. Demo: try GR-2026-DEMO." } },

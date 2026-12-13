@@ -22,6 +22,17 @@ export type Release = {
 
 export type MissionType = "comment" | "repost" | "sound" | "ticket" | "photo" | "follow";
 
+/** A brand that pays for a mission (fictional in the demo). */
+export type Sponsor = {
+  brand: string;
+  /** The brand's campaign hashtag the fan must put in the caption, e.g. "#VoltaVibes". */
+  hashtag: string;
+  /** What the brand pays for the campaign, in lei (demo figure). */
+  budget: number;
+  /** How many approved videos the campaign pays for. */
+  goal: number;
+};
+
 export type Mission = {
   id: string;
   /** Empty for a general mission: the fan picks the artist (and song) when sending proof. */
@@ -34,6 +45,8 @@ export type Mission = {
   xp: number;
   coins: number;
   multiplier: 1 | 2;
+  /** Set on a sponsored mission: the AI checks the brand's hashtag and the ad label, then the team confirms. */
+  sponsor?: Sponsor;
 };
 
 export type Status = "approved" | "pending" | "rejected";
@@ -49,6 +62,10 @@ export type ValidationResult = {
     spam: boolean;
     offensive: boolean;
     duplicate: boolean;
+    /** Sponsored missions only: the brand's hashtag is in the caption (undefined = the team checks it). */
+    brand?: boolean;
+    /** Sponsored missions only: the post is labelled as an ad (#ad / #publicitate / #reclama). */
+    disclosure?: boolean;
   };
 };
 
