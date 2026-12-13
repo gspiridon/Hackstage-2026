@@ -4,15 +4,22 @@ import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { reducedMotion } from "@/components/motion";
+import { useStore } from "@/lib/store";
+import type { Text } from "@/lib/types";
 
-const NAMES: Record<string, string> = {
-  "/": "Discover", "/play": "Play", "/missions": "Missions", "/ranking": "Ranking",
-  "/shop": "Shop", "/profile": "Profile", "/account": "Account", "/admin": "Review", "/admin/create": "Create", "/admin/insights": "Insights", "/admin/activity": "Official",
+/** The page name on the curtain, in the app's language (same words as the menu). */
+const NAMES: Record<string, Text> = {
+  "/": { ro: "Descoperă", en: "Discover" }, "/play": { ro: "Joacă", en: "Play" },
+  "/missions": { ro: "Misiuni", en: "Missions" }, "/ranking": { ro: "Clasament", en: "Ranking" },
+  "/shop": { ro: "Magazin", en: "Shop" }, "/profile": { ro: "Profil", en: "Profile" }, "/account": { ro: "Cont", en: "Account" },
+  "/admin": { ro: "Verificare", en: "Review" }, "/admin/create": { ro: "Creare", en: "Create" },
+  "/admin/insights": { ro: "Statistici", en: "Insights" }, "/admin/activity": { ro: "Oficial", en: "Official" },
 };
 
 /** Re-mounts on every navigation: a magenta curtain with the page name wipes away. */
 export default function Template({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const s = useStore();
   const curtain = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLSpanElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -37,7 +44,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
     <>
       <div ref={curtain} aria-hidden="true"
         className="fixed inset-0 z-[55] hidden items-center justify-center overflow-hidden bg-magenta">
-        <span ref={word} className="display block text-[clamp(4rem,18vw,14rem)] text-ink">{NAMES[path] ?? "Fan/Stage"}</span>
+        <span ref={word} className="display block text-[clamp(4rem,18vw,14rem)] text-ink">{NAMES[path] ? s.p(NAMES[path]) : "Fan/Stage"}</span>
       </div>
       <div ref={page}>{children}</div>
     </>
