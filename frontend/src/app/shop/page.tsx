@@ -17,12 +17,14 @@ function PassCard() {
     [`+${PASS.coinBonus * 100}% FanCoins`, "la fiecare misiune aprobată, pentru magazin"],
     ["Ramă și insignă PASS", "pe profilul tău"],
     ["XP egal pentru toți", "clasamentul rămâne corect: Pass-ul nu dă XP în plus"],
-    ["În curând", "acces mai devreme la piese noi, un joc bonus pe zi"],
+    ["Un joc bonus pe zi", "în Play, cu FanCoins în plus"],
+    ["În curând", "acces mai devreme la piese noi"],
   ] : [
     [`+${PASS.coinBonus * 100}% FanCoins`, "on every approved mission, for the shop"],
     ["PASS frame and badge", "on your profile"],
     ["Equal XP for everyone", "the ranking stays fair: the Pass gives no extra XP"],
-    ["Coming soon", "early access to new songs, a bonus game a day"],
+    ["A bonus game a day", "in Play, for extra FanCoins"],
+    ["Coming soon", "early access to new songs"],
   ];
   const toggle = () => {
     if (!on) sfx.coin();

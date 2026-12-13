@@ -7,6 +7,7 @@ import { DemoWeek } from "@/components/DemoWeek";
 import { Reveal } from "@/components/motion";
 import { burst } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
+import Link from "next/link";
 
 function Prompt({ r }: { r: Round }) {
   const s = useStore();
@@ -160,6 +161,71 @@ function Puzzle({ image, onSolved }: { image: string; onSolved: () => void }) {
 
 const short = (d: string) => d.slice(0, 2);
 
+/** FanCoins for a perfect bonus game. The Pass gives no XP, so the ranking stays fair. */
+const BONUS_FC = 40;
+
+/**
+ * FAN/STAGE Pass: one extra game a day, with other rounds than today's game (another weekday's game,
+ * rounds drawn for the next week). Rewards FanCoins only.
+ */
+function PassBonus({ day, week }: { day: number; week: number }) {
+  const s = useStore();
+  const ro = s.lang === "ro";
+  const [open, setOpen] = useState(false);
+  const [won, setWon] = useState<number | null>(null);
+  // The next weekday's game that isn't the puzzle (the puzzle needs its own image of the day).
+  const bonusDay = [1, 2, 3, 4, 5, 6].map((i) => ((day - 1 + i) % 7) + 1).find((d) => SCHEDULE[d - 1] !== "puzzle")!;
+  const game = dailyGame(bonusDay, week + 1);
+  const info = GAME_INFO[game.kind];
+  const key = `pass-${day}-${week}`;
+  const played = s.playedToday(key);
+
+  if (!s.pass) {
+    return (
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-dashed border-line p-5">
+        <div>
+          <p className="label text-magenta">FAN/STAGE Pass · {ro ? "joc bonus" : "bonus game"} 🔒</p>
+          <p className="mt-1 text-sm text-dim">{ro
+            ? `Cu Pass-ul ai încă un joc pe zi, cu până la +${BONUS_FC} FanCoins.`
+            : `With the Pass you get one more game a day, up to +${BONUS_FC} FanCoins.`}</p>
+        </div>
+        <Link href="/shop" className="btn text-xs">{ro ? "Vezi Pass-ul" : "See the Pass"} →</Link>
+      </section>
+    );
+  }
+
+  const finish = (ratio: number) => {
+    const fc = Math.round(BONUS_FC * ratio);
+    s.patch((st) => ({ gamesPlayed: { ...st.gamesPlayed, [key]: new Date().toISOString().slice(0, 10) } }));
+    s.give(0, fc);
+    if (fc > 0) sfx.coin();
+    setWon(fc);
+    setOpen(false);
+  };
+
+  return (
+    <section className="mt-6 border border-magenta bg-magenta/5 p-5 md:p-8">
+      <p className="label text-magenta">FAN/STAGE Pass · {ro ? "joc bonus de azi" : "today's bonus game"}</p>
+      <h2 className="display mt-2 text-4xl md:text-6xl">{s.p(info.name)}</h2>
+      <p className="mt-3 text-dim">{s.p(info.how)}</p>
+      <p className="label mt-2 text-[11px] text-dim">{ro
+        ? "Doar FanCoins, fără XP: clasamentul rămâne egal pentru toți."
+        : "FanCoins only, no XP: the ranking stays equal for everyone."}</p>
+      {won !== null && <p className="mt-6 border border-magenta p-4 text-magenta">+{won} FC (Pass)</p>}
+      {!open && (
+        played
+          ? <p className="label mt-6 text-dim">{s.t("played_today")}</p>
+          : <button onClick={() => { setOpen(true); setWon(null); }} className="btn btn-hot mt-6">{s.t("start")} · +{BONUS_FC} FC</button>
+      )}
+      {open && (
+        <div className="mt-8" key={key}>
+          <Quiz rounds={game.rounds} onFinish={(c) => finish(c / game.rounds.length)} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Play() {
   const s = useStore();
   const [open, setOpen] = useState(false);
@@ -232,6 +298,8 @@ export default function Play() {
           </div>
         )}
       </section>
+
+      <PassBonus key={`${day}-${week}`} day={day} week={week} />
 
       <h3 className="label mt-10 mb-3 text-dim">{s.t("week_schedule")}</h3>
       <ol className="border-t border-line">
