@@ -48,7 +48,6 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 | **Prototip live** (merge pe telefon și pe laptop) | **https://frontend-one-weld-pb6owqa109.vercel.app** |
 | Prezentare (PDF) | [docs/FANSTAGE-POWER-prezentare.pdf](docs/FANSTAGE-POWER-prezentare.pdf) |
 | Prezentare (PowerPoint) | [docs/FANSTAGE-POWER-prezentare.pptx](docs/FANSTAGE-POWER-prezentare.pptx) |
-| Video de promovare (vertical, 12 s) | [docs/fanstage-promo.mp4](docs/fanstage-promo.mp4) |
 | API backend (FastAPI, documentație) | https://fanstage-power-api.onrender.com/docs |
 
 > Backend-ul rulează pe planul gratuit Render: după 15 minute fără vizite „adoarme”, iar prima verificare AI poate dura până la un minut. Apoi răspunde normal.
