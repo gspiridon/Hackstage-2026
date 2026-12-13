@@ -56,6 +56,8 @@ export type ValidationResult = {
   reason: Text;
   xpAwarded: number;
   coinsAwarded: number;
+  /** Nothing to judge (e.g. no new TikTok video found): the reason says it all, no check list. */
+  noProof?: boolean;
   checks: {
     relevant: boolean;
     specific: boolean;

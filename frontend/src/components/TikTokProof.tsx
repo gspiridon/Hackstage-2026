@@ -54,7 +54,7 @@ export function TikTokProof({ mission, onResult }: { mission: Mission; onResult:
     try {
       const { video: v, found, scanned, account, ...raw } = await tiktokVerify(link.session, mission);
       void found; void scanned; void account;
-      const result = sponsorGate(mission, raw, v ? v.caption ?? "" : undefined);
+      const result = { ...sponsorGate(mission, raw, v ? v.caption ?? "" : undefined), noProof: !found && !v };
       setVideo(v ?? null);
       const sub: Submission = {
         id: crypto.randomUUID(), userId: ME.id, userName: s.account?.username ?? ME.name, missionId: mission.id,
