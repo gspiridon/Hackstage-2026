@@ -21,12 +21,14 @@ function RewardRow({ title, options, chosen, locked, onChoose, lockedAt }: {
       <p className="label mb-3 text-dim">
         {title}{locked && ` · ${s.t("reward_locked")} ${lockedAt} ${s.lang === "ro" ? (lockedAt === 1 ? "victorie" : "victorii") : (lockedAt === 1 ? "win" : "wins")}`}
       </p>
-      <div className="grid gap-px bg-line sm:grid-cols-2">
-        {options.map((o) => {
+      <div className={`grid gap-px bg-line sm:grid-cols-2 ${options.length === 3 ? "lg:grid-cols-3" : ""}`}>
+        {options.map((o, i) => {
           const isChosen = chosen === o.id;
+          // An odd last card fills the row on two columns (tablet), so no empty cell is left; three in a row on desktop.
+          const fill = i === options.length - 1 && options.length % 2 === 1 ? "sm:col-span-2 lg:col-span-1" : "";
           return (
             <button key={o.id} disabled={locked || (!!chosen && !isChosen)} onClick={() => onChoose(o.id)}
-              className={`bg-ink p-5 text-left transition-colors enabled:hover:bg-ink-2 ${isChosen ? "outline outline-2 -outline-offset-2 outline-magenta" : ""}`}>
+              className={`bg-ink p-5 text-left transition-colors enabled:hover:bg-ink-2 ${fill} ${isChosen ? "outline outline-2 -outline-offset-2 outline-magenta" : ""}`}>
               <span className="display block text-3xl">{s.p(o.title)}</span>
               <span className="mt-2 block text-dim">{s.p(o.description)}</span>
               <span className={`label mt-4 block ${isChosen ? "text-magenta" : "text-paper"}`}>
