@@ -156,7 +156,7 @@ function Verdict({ r, mission }: { r: ValidationResult; mission: Mission }) {
   // A rejection (often: no proof found at all) shows only what failed: the other checks never ran on anything,
   // so ticking them would claim something the AI didn't see.
   const rejected = r.status === "rejected";
-  const shown = rejected ? rows.filter((x) => x.mark === "✕") : rows;
+  const shown = r.noProof ? [] : rejected ? rows.filter((x) => x.mark === "✕") : rows;
   return (
     <div className={`border p-4 ${color}`}>
       <p className="display text-3xl">{s.t(`status_${r.status}`)}{r.xpAwarded > 0 && ` · +${r.xpAwarded} XP`}</p>
