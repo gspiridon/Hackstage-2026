@@ -14,6 +14,21 @@ FAN/STAGE este o aplicație-joc dedicată promovării artiștilor la început de
 
 Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 
+## Ce e special la FAN/STAGE
+
+| | |
+|---|---|
+| 🤖 **AI-ul verifică pe bune, direct pe platformă** | Nu „bifezi că ai făcut”. AI-ul citește comentariul tău de pe YouTube sau clipul tău de pe TikTok, verifică dacă e al tău, dacă e la piesa potrivită și dacă e un mesaj real. Apoi îți spune exact de ce a aprobat sau a respins. |
+| 🔒 **Artistul misterios** | În fiecare sezon, artistul lunii e un secret. Primești un indiciu nou în fiecare zi, iar cine ghicește mai devreme ia mai multe puncte. După dezvăluire, misiunile lui dau **puncte duble**. |
+| 💿 **Pick-up 3D construit din cod** | Pe prima pagină e un pick-up 3D făcut în three.js, fără modele și fără video. Camera se mișcă odată cu scroll-ul, lumina urmărește cursorul, iar dacă **ții apăsat**, discul se învârte pe un beat generat live. |
+| 🎠 **Carusel 3D cu artiștii** | Cardurile artiștilor se trag cu mouse-ul sau cu degetul, cu efect de dizolvare în pixeli la schimbare. Fiecare artist are fragmentul oficial de 30 s din cea mai nouă piesă, ascultat direct în aplicație. |
+| 🎮 **Un joc muzical nou în fiecare zi** | 7 jocuri: ghicește piesa după emoji, puzzle cu artistul, din ce album e piesa, continuă titlul, ghicește după indicii și altele. Cu FAN/STAGE Pass primești și un joc bonus zilnic. |
+| 💥 **Fiecare reușită se simte** | O ștampilă „APROBAT” se trântește pe ecran, punctele sar din scor („+60 XP”), confetti magenta. Cursorul e o notă muzicală care se leagănă, iar sunetele interfeței sunt generate live, fără fișiere audio. |
+| 🏆 **Premii pe care nu le cumperi** | Câștigătorul sezonului alege: backstage, o zi surpriză în studiourile Global Records, o colaborare propusă de el sau feedback de la label pe propria piesă. |
+| 💸 **Model de business care merge deja** | Misiunile sponsorizate de branduri sunt verificate de AI și aprobate de un om, iar brandul primește un raport cu costul pe clip. Pass-ul de abonament dă FanCoins în plus, fără să strice corectitudinea clasamentului. |
+
+**Încearcă în 2 minute:** deschide [aplicația](https://frontend-one-weld-pb6owqa109.vercel.app), ține apăsat pe pick-up, trage de caruselul cu artiști, joacă jocul zilei, apoi apasă butoanele **S1–S4** ca să vezi cum trece un sezon întreg: indicii, dezvăluirea artistului și finala.
+
 ## Linkuri
 
 | | |
