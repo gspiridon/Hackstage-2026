@@ -18,16 +18,45 @@ import { AutoVerify } from "@/components/AutoVerify";
 import { LinkProof } from "@/components/LinkProof";
 import { TikTokProof } from "@/components/TikTokProof";
 import { readImage } from "@/lib/image";
-import type { DictKey } from "@/lib/i18n";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
-const CHECKS: { k: keyof ValidationResult["checks"]; key: DictKey; good: boolean }[] = [
-  { k: "relevant", key: "chk_relevant", good: true },
-  { k: "specific", key: "chk_specific", good: true },
-  { k: "spam", key: "chk_spam", good: false },
-  { k: "offensive", key: "chk_offensive", good: false },
-  { k: "duplicate", key: "chk_duplicate", good: false },
-];
+type Check = { k: keyof ValidationResult["checks"]; label: { ro: string; en: string }; good: boolean };
+const chk = (k: Check["k"], ro: string, en: string, good = k === "relevant" || k === "specific"): Check => ({ k, label: { ro, en }, good });
+
+/** What the AI actually looks at, per mission type (a photo isn't judged on "positive message", a ticket on spam). */
+const CHECKS: Record<Mission["type"], Check[]> = {
+  comment: [
+    chk("relevant", "Despre piesa aleasă", "About the chosen song"),
+    chk("specific", "Mesaj pozitiv", "Supportive"),
+    chk("spam", "Fără spam", "No spam"),
+    chk("offensive", "Fără limbaj ofensator", "No offensive language"),
+    chk("duplicate", "Comentariu nou, nefolosit", "New, unused comment"),
+  ],
+  repost: [
+    chk("relevant", "Repostarea e a piesei alese", "The repost is of the chosen song"),
+    chk("offensive", "Imagine potrivită", "Appropriate image"),
+    chk("duplicate", "Screenshot nefolosit", "Unused screenshot"),
+  ],
+  sound: [
+    chk("relevant", "Clipul e despre piesă", "The video is about the song"),
+    chk("spam", "Clip original, nu spam", "Original video, not spam"),
+    chk("offensive", "Conținut potrivit", "Appropriate content"),
+    chk("duplicate", "Clip folosit o singură dată", "Video used only once"),
+  ],
+  photo: [
+    chk("relevant", "Poză de la concert / întâlnire", "Photo from a show / meet-up"),
+    chk("offensive", "Imagine potrivită", "Appropriate image"),
+    chk("duplicate", "Poză nouă", "New photo"),
+  ],
+  follow: [
+    chk("relevant", "Abonare la contul oficial", "Following the official account"),
+    chk("duplicate", "Abonare nouă", "New follow"),
+  ],
+  ticket: [
+    chk("relevant", "Cod de bilet valid", "Valid ticket code"),
+    chk("duplicate", "Cod nefolosit", "Unused code"),
+  ],
+};
 
 function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: ValidationResult) => void }) {
   const s = useStore();
@@ -105,7 +134,7 @@ function MissionForm({ mission, onResult }: { mission: Mission; onResult: (r: Va
   );
 }
 
-function Verdict({ r }: { r: ValidationResult }) {
+function Verdict({ r, type }: { r: ValidationResult; type: Mission["type"] }) {
   const s = useStore();
   const color = r.status === "approved" ? "text-magenta border-magenta" : r.status === "rejected" ? "text-alert border-alert" : "text-paper border-paper";
   return (
@@ -114,11 +143,11 @@ function Verdict({ r }: { r: ValidationResult }) {
       <p className="mt-1 text-paper">{s.p(r.reason)}</p>
       <p className="label mt-4 text-dim">{s.t("ai_checks")}</p>
       <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-        {CHECKS.map((c) => {
+        {CHECKS[type].map((c) => {
           const ok = r.checks[c.k] === c.good;
           return (
             <li key={c.k} className="label flex gap-2 text-paper">
-              <span className={ok ? "text-magenta" : "text-alert"}>{ok ? "✓" : "✕"}</span>{s.t(c.key)}
+              <span className={ok ? "text-magenta" : "text-alert"}>{ok ? "✓" : "✕"}</span>{s.p(c.label)}
             </li>
           );
         })}
@@ -294,7 +323,7 @@ function MissionList({ missions, open, setOpen, last, onResult }: {
                   <p className="text-dim">{s.p(m.description)}</p>
                   {access.ok ? <Aim mission={m} onResult={(r) => onResult(m.id, r)} /> : <Locked type={m.type} />}
                 </div>
-                {last?.missionId === m.id && <Verdict r={last.r} />}
+                {last?.missionId === m.id && <Verdict r={last.r} type={m.type} />}
               </div>
             )}
           </li>
