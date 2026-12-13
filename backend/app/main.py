@@ -39,6 +39,31 @@ def health_check():
     return {"status": "ok"}
 
 
+@app.get("/api/leaderboard")
+def leaderboard(limit: int = 50):
+    """Fans with their points, highest XP first (table leaderboard_fans, database/06_*.sql)."""
+    if supabase is None:
+        raise HTTPException(status_code=503, detail="Database not configured")
+    try:
+        response = (
+            supabase.table("leaderboard_fans")
+            .select("id, username, xp, coins")
+            .order("xp", desc=True)
+            .limit(max(1, min(limit, 200)))
+            .execute()
+        )
+    except Exception as e:
+        print(f"[leaderboard] {e}")
+        raise HTTPException(status_code=503, detail="Could not read the leaderboard")
+    return {
+        "source": "supabase",
+        "fans": [
+            {"id": r["id"], "name": r["username"], "xp": r["xp"], "coins": r["coins"]}
+            for r in response.data
+        ],
+    }
+
+
 @app.get("/artists")
 def get_artists():
     try:
