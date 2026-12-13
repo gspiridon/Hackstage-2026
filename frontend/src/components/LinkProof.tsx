@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useStore, ME } from "@/lib/store";
 import { checkLink, type LinkInfo } from "@/lib/api";
 import { readImage } from "@/lib/image";
+import { sponsorGate } from "@/lib/sponsor";
 import type { Mission, Submission, ValidationResult } from "@/lib/types";
 
 const PLATFORM: Record<LinkInfo["platform"], string> = {
@@ -34,8 +35,9 @@ export function LinkProof({ mission, onResult }: { mission: Mission; onResult: (
     if (/tiktok\.com/i.test(url)) return setError(ro ? "Pentru TikTok folosește fila TikTok: te conectezi cu contul tău și găsim clipul singuri." : "For TikTok use the TikTok tab: connect your account and we find the video ourselves.");
     setBusy(true); setError(""); setInfo(null);
     try {
-      const { link, ...result } = await checkLink({ mission, url: url.trim(), handles, imageDataUrl: image });
+      const { link, ...raw } = await checkLink({ mission, url: url.trim(), handles, imageDataUrl: image });
       setInfo(link ?? null);
+      const result = sponsorGate(mission, raw, link?.text);
       const sub: Submission = {
         id: crypto.randomUUID(), userId: ME.id, userName: s.account?.username ?? ME.name, missionId: mission.id,
         text: link?.text || undefined, link: url.trim(), imageDataUrl: image, createdAt: new Date().toISOString(), result,

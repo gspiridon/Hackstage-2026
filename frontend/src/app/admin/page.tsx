@@ -5,6 +5,46 @@ import { reviewSubmission } from "@/lib/api";
 import { Reveal } from "@/components/motion";
 import { artistById } from "@/lib/mock";
 import { MISSION_TYPE_LABEL } from "@/lib/i18n";
+import { withPass } from "@/lib/sponsor";
+import type { Mission, Submission } from "@/lib/types";
+
+/** What the brand gets for its money: only videos the team approved count. */
+function CampaignReport({ m, subs }: { m: Mission; subs: Submission[] }) {
+  const s = useStore();
+  const ro = s.lang === "ro";
+  const sp = m.sponsor!;
+  const mine = subs.filter((x) => x.missionId === m.id);
+  const n = (st: string) => mine.filter((x) => x.result.status === st).length;
+  const approved = n("approved");
+  const fans = new Set(mine.filter((x) => x.result.status === "approved").map((x) => x.userName)).size;
+  const coins = mine.reduce((t, x) => t + (x.result.status === "approved" ? x.result.coinsAwarded : 0), 0);
+  const stats: [string, string][] = [
+    [ro ? "Clipuri aprobate" : "Approved videos", `${approved} / ${sp.goal}`],
+    [ro ? "În verificare" : "In review", String(n("pending"))],
+    [ro ? "Respinse (AI sau echipă)" : "Rejected (AI or team)", String(n("rejected"))],
+    [ro ? "Fani participanți" : "Fans taking part", String(fans)],
+    [ro ? "FanCoins acordate" : "FanCoins awarded", String(coins)],
+    [ro ? "Cost per clip aprobat" : "Cost per approved video", `${Math.round(sp.budget / sp.goal)} lei`],
+  ];
+  return (
+    <article className="border border-magenta/60 p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="label text-magenta">{sp.brand} · {sp.hashtag}</p>
+        <p className="label text-dim">{ro ? "Buget campanie" : "Campaign budget"}: {sp.budget.toLocaleString("ro-RO")} lei</p>
+      </div>
+      <h3 className="display mt-2 text-4xl">{s.p(m.title)}</h3>
+      <div className="mt-3 h-2 w-full bg-line"><div className="h-full bg-magenta" style={{ width: `${Math.min(100, (approved / sp.goal) * 100)}%` }} /></div>
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+        {stats.map(([k, v]) => (
+          <div key={k}><dt className="label text-dim">{k}</dt><dd className="display text-3xl">{v}</dd></div>
+        ))}
+      </dl>
+      <p className="mt-3 text-xs text-dim">{ro
+        ? "Raportul pentru brand numără doar clipurile confirmate de echipă. Brand fictiv, cifre demo."
+        : "The brand report counts only videos the team confirmed. Fictional brand, demo figures."}</p>
+    </article>
+  );
+}
 
 export default function Review() {
   const s = useStore();
@@ -16,7 +56,7 @@ export default function Review() {
     const m = sub && s.missions.find((x) => x.id === sub.missionId);
     // The fan's pick decides double XP (artist of the month), not the general mission.
     const xp = decision === "approved" && m ? m.xp * (sub?.multiplier ?? m.multiplier) : 0;
-    const coins = decision === "approved" && m ? m.coins : 0;
+    const coins = decision === "approved" && m ? withPass(m.coins, !!s.pass) : 0;
     s.patch((st) => ({
       submissions: st.submissions.map((x) =>
         x.id === id
@@ -47,6 +87,14 @@ export default function Review() {
         <p data-reveal className="mt-3 text-dim">{s.t("review_sub")}</p>
       </Reveal>
 
+      {s.missions.some((m) => m.sponsor) && (
+        <section className="mb-10 space-y-4">
+          <h2 className="display text-4xl">{s.lang === "ro" ? "Campanii sponsorizate" : "Sponsored campaigns"}</h2>
+          {s.missions.filter((m) => m.sponsor).map((m) => <CampaignReport key={m.id} m={m} subs={s.submissions} />)}
+        </section>
+      )}
+
+      <h2 className="display mb-4 text-4xl">{s.lang === "ro" ? "Coada de verificare" : "Review queue"}</h2>
       {queue.length === 0 ? (
         <p className="border border-dashed border-line p-8 text-center text-dim">{s.t("queue_empty")}</p>
       ) : (
@@ -64,6 +112,21 @@ export default function Review() {
                   {artistById(sub.artistId ?? m?.artistId ?? "")?.name ?? "—"}{sub.song && ` · «${sub.song}»`} · {m && s.p(MISSION_TYPE_LABEL[m.type])}
                   {sub.multiplier === 2 && <span className="ml-2 text-magenta">★ 2X</span>}
                 </p>
+                {m?.sponsor && (
+                  <div className="space-y-1 border border-magenta/60 p-3 text-sm">
+                    <p className="label text-magenta">{s.lang === "ro" ? "Sponsorizat" : "Sponsored"} · {m.sponsor.brand}</p>
+                    <p className="label text-paper">
+                      {[["brand", m.sponsor.hashtag], ["disclosure", "#ad / #publicitate"]].map(([k, l]) => {
+                        const v = sub.result.checks[k as "brand" | "disclosure"];
+                        return <span key={k} className="mr-4">{v === undefined ? "…" : v ? "✓" : "✕"} {l}</span>;
+                      })}
+                    </p>
+                    <p className="text-xs text-dim">{s.lang === "ro"
+                      ? "Verifică și tu: clipul e potrivit pentru brand, hashtag-ul și marcajul de reclamă sunt vizibile."
+                      : "Check yourself: the video suits the brand, the hashtag and ad label are visible."}</p>
+                  </div>
+                )}
+                {sub.text && !sub.source && m?.sponsor && <p className="text-sm">&ldquo;{sub.text}&rdquo;</p>}
                 {sub.imageDataUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={sub.imageDataUrl} alt="" className="max-h-64 w-full border border-line object-contain" />
