@@ -44,7 +44,8 @@ export function Scramble({ text, className, delay = 0, hover = true }: {
   }, [text]);
 
   return (
-    <span className={className} onMouseEnter={hover ? () => run(0) : undefined} aria-label={text}>
+    <span className={className} onMouseEnter={hover ? () => run(0) : undefined}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">{out}</span>
     </span>
   );

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Artist } from "@/lib/types";
 
 /** Official photo if provided, otherwise a typographic poster. */
@@ -8,8 +9,9 @@ export function ArtistPoster({ artist, index, className = "" }: {
 }) {
   if (artist.imageUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={artist.imageUrl} alt={artist.name} className={`aspect-[4/5] w-full object-cover grayscale ${className}`} />
+      <div className={`relative aspect-[4/5] w-full ${className}`}>
+        <Image src={artist.imageUrl} alt={artist.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover grayscale" />
+      </div>
     );
   }
   return (
