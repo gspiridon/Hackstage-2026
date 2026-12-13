@@ -31,6 +31,8 @@ type State = {
   reward2?: string;
   collab?: [string, string];
   sessionArtist?: string;
+  /** Win-2 reward: the fan's own song sent to the label's A&R team for feedback. */
+  demoTrack?: { title: string; link: string; note: string; sentAt: string };
   extraMissions: Mission[];
   /** Mystery artist set by the team for one season (id "S<season>"); other seasons use mysteryFor(season). */
   mystery: MysteryWeek;

@@ -252,5 +252,7 @@ export const REWARDS_WIN2: RewardOption[] = [
     description: { ro: "Alegi doi artiști Global Records pe care vrei să-i auzi împreună. Decizia finală rămâne la artiști și la label.", en: "Pick two Global Records artists you want to hear together. Artists and the label make the final call." } },
   { id: "w2-session", title: { ro: "În studio cu artistul tău", en: "In the studio with your artist" },
     description: { ro: "Alegi un artist și petreci timp în studio cât înregistrează.", en: "Pick an artist and spend time in the studio while they record." } },
+  { id: "w2-demo", title: { ro: "Trimite-ți piesa la label", en: "Send your song to the label" },
+    description: { ro: "Trimiți o piesă proprie echipei A&R Global Records și primești feedback scris de la ei.", en: "Send your own song to the Global Records A&R team and get written feedback from them." } },
 ];
 
