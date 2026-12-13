@@ -4,6 +4,7 @@
 // framed by corner marks, with a pixel-dissolve on change.
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useStore } from "@/lib/store";
@@ -27,8 +28,8 @@ function Portrait({ artist, i }: { artist: Artist; i: number }) {
   if (artist.imageUrl) {
     return (
       <div className="absolute inset-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={artist.imageUrl} alt="" className="h-full w-full object-cover grayscale contrast-125" draggable={false} />
+        <Image src={artist.imageUrl} alt="" fill sizes="(max-width: 768px) 60vw, 320px"
+          className="object-cover grayscale contrast-125" draggable={false} />
         <div className="absolute inset-0 bg-magenta mix-blend-multiply" />
       </div>
     );
