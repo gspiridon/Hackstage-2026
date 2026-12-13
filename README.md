@@ -27,6 +27,8 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 | 🏆 **Premii pe care nu le cumperi** | Câștigătorul sezonului alege: backstage, o zi surpriză în studiourile Global Records, o colaborare propusă de el sau feedback de la label pe propria piesă. |
 | 💸 **Model de business care merge deja** | Misiunile sponsorizate de branduri sunt verificate de AI și aprobate de un om, iar brandul primește un raport cu costul pe clip. Pass-ul de abonament dă FanCoins în plus, fără să strice corectitudinea clasamentului. |
 
+<p align="center"><img src="docs/12-pickup-3d.png" width="720" alt="Pick-up-ul 3D de pe prima pagină: ții apăsat și pornește un beat generat live"></p>
+
 **Încearcă în 2 minute:** deschide [aplicația](https://frontend-one-weld-pb6owqa109.vercel.app), ține apăsat pe pick-up, trage de caruselul cu artiști, joacă jocul zilei, apoi apasă butoanele **S1–S4** ca să vezi cum trece un sezon întreg: indicii, dezvăluirea artistului și finala.
 
 ## Linkuri
