@@ -148,16 +148,24 @@ const checksFor = (m: Mission): Check[] => [
 function Verdict({ r, mission }: { r: ValidationResult; mission: Mission }) {
   const s = useStore();
   const color = r.status === "approved" ? "text-magenta border-magenta" : r.status === "rejected" ? "text-alert border-alert" : "text-paper border-paper";
+  const rows = checksFor(mission).map((c) => {
+    const v = r.checks[c.k];
+    // Brand checks we couldn't read (screenshot) are left to the team.
+    return { c, mark: v === undefined ? "…" : v === c.good ? "✓" : "✕" };
+  });
+  // A rejection (often: no proof found at all) shows only what failed: the other checks never ran on anything,
+  // so ticking them would claim something the AI didn't see.
+  const rejected = r.status === "rejected";
+  const shown = rejected ? rows.filter((x) => x.mark === "✕") : rows;
   return (
     <div className={`border p-4 ${color}`}>
       <p className="display text-3xl">{s.t(`status_${r.status}`)}{r.xpAwarded > 0 && ` · +${r.xpAwarded} XP`}</p>
       <p className="mt-1 text-paper">{s.p(r.reason)}</p>
-      <p className="label mt-4 text-dim">{s.t("ai_checks")}</p>
+      {shown.length > 0 && (
+        <p className="label mt-4 text-dim">{rejected ? (s.lang === "ro" ? "De ce nu a trecut" : "Why it didn't pass") : s.t("ai_checks")}</p>
+      )}
       <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-        {checksFor(mission).map((c) => {
-          const v = r.checks[c.k];
-          // Brand checks we couldn't read (screenshot) are left to the team.
-          const mark = v === undefined ? "…" : v === c.good ? "✓" : "✕";
+        {shown.map(({ c, mark }) => {
           return (
             <li key={c.k} className="label flex gap-2 text-paper">
               <span className={mark === "✓" ? "text-magenta" : mark === "✕" ? "text-alert" : "text-dim"}>{mark}</span>{s.p(c.label)}
