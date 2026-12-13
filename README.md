@@ -58,7 +58,7 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 
 În aplicație, butoanele **S1–S4** permit juriului să vadă fiecare săptămână fără să aștepte o lună.
 
-### Verificarea AI (funcționează acum, pe YouTube)
+### Verificarea AI pe YouTube
 
 ![AI Validator](https://img.shields.io/badge/AI-VALIDATOR-FF4081?style=flat-square)
 ![YouTube](https://img.shields.io/badge/YouTube-Data_API_v3-FF4081?style=flat-square)
@@ -84,13 +84,45 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 | Comentariu la clipul altei piese | Respins: clipul e al altei piese |
 | Același link a doua oară | Respins: linkul a mai fost folosit |
 
-**Următorul pas:** verificarea AI pe TikTok și Instagram (vezi *Ce urmează*). Până atunci, dovezile de pe aceste rețele ajung la echipă pentru verificare manuală.
+### Verificarea AI pe TikTok
+
+![TikTok](https://img.shields.io/badge/TikTok-Login_Kit-FF4081?style=flat-square)
+
+Fanul se conectează cu **contul lui de TikTok** (TikTok Login Kit, cu acordul lui). Backend-ul:
+
+1. citește clipurile publice postate recent de fan, prin API-ul oficial TikTok;
+2. trimite la Gemini **descrierea și imaginea de copertă** a fiecărui clip nou, ca să vadă dacă e făcut cu piesa sau despre artist și dacă e un mesaj real și pozitiv;
+3. fără AI disponibil, descrierea trebuie să pomenească artistul sau piesa;
+4. respinge clipurile folosite deja la altă misiune.
+
+Dacă fanul nu are niciun clip nou, misiunea e respinsă cu un mesaj clar, fără listă de verificări. La un clip respins se văd doar verificările care nu au trecut.
+
+> Aplicația TikTok e în modul **sandbox**: conectarea merge doar cu conturile de test adăugate de echipă. Pentru publicul larg trebuie aprobarea TikTok.
+
+### Celelalte misiuni
+
+- **Repost:** API-ul TikTok nu arată reposturile, așa că fanul trimite un **screenshot**, pe care Gemini îl citește (artistul, piesa, dacă e chiar un repost).
+- **Abonare pe YouTube:** aplicația deschide căutarea canalului artistului pe YouTube; abonarea e marcată ca simulată în demo.
+- **Concert:** codul de pe bilet (în demo: `GR-2026-DEMO`).
+- Fiecare tip de misiune are **lista lui de verificări**, pe care fanul o vede la rezultat.
 
 ### Implicare zilnică
 
 - **Joacă:** câte un mini-joc muzical pe zi (emoji, puzzle, albume, indicii).
 - **Descoperă:** fragmente oficiale de 30 s din cea mai nouă piesă a fiecărui artist (iTunes Search API), ascultate direct în aplicație.
 - **Artistul misterios:** indiciul zilei.
+- **Clasament din baza de date:** clasamentul sezonului vine din Supabase (`GET /api/leaderboard`), cu fani fictivi. Dacă serverul nu răspunde, aplicația folosește date locale.
+
+## Monetizare (funcționează în demo)
+
+![Monetizare](https://img.shields.io/badge/MONETIZARE-DEMO-FF4081?style=flat-square)
+
+- **Misiuni sponsorizate.** Un brand plătește pentru o misiune, de exemplu „Fă un clip cu piesa nouă și #VoltaVibes” (brand fictiv, *Volta Energy (demo)*). Fanii primesc **FanCoins duble**.
+  - AI-ul verifică automat **hashtag-ul brandului** și **eticheta de reclamă** (#ad, #publicitate, #sponsorizat…). Fără ele, clipul e respins.
+  - Dacă trec, clipul ajunge la echipă: **aprobarea finală o dă un om**, pentru că brandul plătește pentru conținut.
+  - În **Admin → Campanii sponsorizate**, brandul vede un raport: clipuri aprobate, obiectiv, buget și **cost pe clip**.
+- **FAN/STAGE Pass** (19 lei/lună, plată simulată). Dă **+50% FanCoins** pe misiuni și **un joc bonus pe zi**. Bonusul e doar la FanCoins, nu la XP, așa că clasamentul rămâne corect pentru toți.
+- **Premiu pentru 2 luni de activitate: „Trimite-ți piesa la label”.** Fanul care face și muzică trimite o piesă la echipa A&R Global Records și primește feedback. Platforma ajută și la descoperirea artiștilor noi dintre fani.
 
 ## Avantajele aplicației
 
@@ -106,15 +138,10 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 
 ## Ce urmează
 
-### Verificare AI pe TikTok și Instagram
-
-- Aceleași reguli ca pe YouTube: dovada trebuie să fie a fanului, să fie la artistul și piesa aleasă, să fie un mesaj real și pozitiv, iar fiecare link se folosește o singură dată.
-- Partea de backend pentru TikTok (logare și citirea clipurilor) e deja începută.
-
-### Monetizare
-
-- **Misiuni sponsorizate.** Un brand plătește pentru o misiune, de exemplu „Fă un clip cu piesa X și #Brand”. Fanii primesc puncte duble, iar brandul primește conținut creat de fani, verificat de AI.
-- **FAN/STAGE Pass.** Abonament lunar opțional (de exemplu 15–20 lei): puncte în plus pe misiuni, acces mai devreme la piese noi, un joc bonus pe zi și o ramă specială pe profil. Bonusul se aplică la FanCoins, pentru magazin, așa că XP-ul de clasament rămâne egal pentru toți și concursul rămâne corect.
+- **TikTok pentru toți fanii:** aprobarea aplicației de către TikTok, ca să iasă din modul sandbox.
+- **Instagram:** aceleași reguli ca pe YouTube și TikTok, prin API-ul oficial Instagram.
+- **Plăți reale** pentru Pass și pentru campaniile sponsorizate, plus conturi de fani salvate pe server (acum progresul fanului stă în browser).
+- **Pass:** acces mai devreme la piese noi și o ramă specială pe profil.
 
 ## Tehnologii
 
@@ -126,15 +153,16 @@ Teste reale pe clipul oficial INNA x Sean Paul · Up:
 ![FastAPI](https://img.shields.io/badge/FastAPI-FF4081?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-FF4081?style=for-the-badge&logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-FF4081?style=for-the-badge&logo=googlegemini&logoColor=white)
+![TikTok](https://img.shields.io/badge/TikTok_API-FF4081?style=for-the-badge&logo=tiktok&logoColor=white)
 
 </div>
 
 | Parte | Tehnologii |
 |---|---|
 | Frontend (`frontend/`) | Next.js 16, React 19, Tailwind CSS 4, GSAP, three.js. Interfață RO/EN, gândită pentru telefon. Găzduit pe Vercel. |
-| Backend (`backend/`) | FastAPI (Python 3.12), Google Gemini (`gemini-flash-lite-latest`), YouTube Data API v3, iTunes Search API, Supabase. Găzduit pe Render. |
+| Backend (`backend/`) | FastAPI (Python 3.12), Google Gemini (`gemini-flash-lite-latest`), YouTube Data API v3, TikTok Login Kit și Display API, iTunes Search API, Supabase (clasamentul). Găzduit pe Render. |
 
-Principalele rute ale API-ului: `POST /api/link/check` (verifică un link pe platformă), `POST /api/validate` (verificare AI a unei dovezi), `GET /api/song/check` (verifică titlul piesei), `GET /api/ai-status`.
+Principalele rute ale API-ului: `POST /api/link/check` (verifică un link pe platformă), `POST /api/validate` (verificare AI a unei dovezi), `POST /api/activity/check` (verifică un screenshot), `GET /api/song/check` (verifică titlul piesei), `GET /api/tiktok/status`, `GET /api/tiktok/login`, `POST /api/tiktok/verify` (caută și verifică clipul nou al fanului), `GET /api/leaderboard` (clasamentul din Supabase), `GET /api/ai-status`.
 
 ## Rulare locală
 
@@ -164,9 +192,23 @@ NEXT_PUBLIC_API_URL=/backend
 BACKEND_URL=http://localhost:8000
 ```
 
+## Calitate și securitate
+
+Am verificat toată aplicația (frontend și backend) înainte de predare:
+
+| Unealtă | Ce verifică | Rezultat |
+|---|---|---|
+| Semgrep | probleme de securitate în cod | 0 |
+| npm audit, pip-audit, OSV-Scanner | biblioteci cu vulnerabilități cunoscute | 0 |
+| Gitleaks | chei sau parole în cod și în tot istoricul git | 0 |
+| ESLint, Ruff, TypeScript | erori și cod nefolosit | 0 erori |
+| Lighthouse | accesibilitate, bune practici, SEO | 100 / 100 / 100 |
+
+După audit, pozele oficiale ale artiștilor sunt redimensionate automat: pagina de start a scăzut de la **24,8 MB la 0,9 MB**.
+
 ## Date, drepturi și reguli
 
-- Toate datele de fani din prototip sunt **fictive** (art. 9.5).
+- Toate datele de fani din prototip sunt **fictive** (art. 9.5), inclusiv cei din baza de date a clasamentului. Brandul din misiunea sponsorizată e și el fictiv, iar plățile sunt simulate.
 - Numele și imaginile artiștilor Global Records provin din canalele oficiale și sunt folosite doar pentru HACKSTAGE 2026 (art. 8.4, 9.1).
 - Fragmentele audio sunt previzualizările oficiale de 30 s, cu atribuire. Nu folosim versuri.
 - Cheile API stau doar în variabilele de mediu ale serverului, niciodată în repo sau în frontend.
