@@ -170,6 +170,11 @@ async function getJson<T>(path: string): Promise<T> {
 export type TikTokVideo = { id: string; caption: string; cover: string; url: string; created: number };
 export type TikTokResult = ValidationResult & { found: boolean; video?: TikTokVideo | null; scanned: number; account: string };
 
+/** Fans and their points from the database (Supabase table leaderboard_fans). */
+export type LeaderboardFan = { id: string; name: string; xp: number; coins: number };
+export const fetchLeaderboard = () =>
+  USE_MOCK ? Promise.reject(new Error("mock")) : getJson<{ source: string; fans: LeaderboardFan[] }>("/api/leaderboard");
+
 export const tiktokStatus = () =>
   USE_MOCK ? Promise.resolve({ configured: false, redirectUri: null }) : getJson<{ configured: boolean; redirectUri: string | null }>("/api/tiktok/status");
 export const tiktokLoginUrl = () => getJson<{ url: string }>("/api/tiktok/login");

@@ -198,6 +198,7 @@ export const DEMO_FANS: Fan[] = [
   { id: "f7", name: "bianca.hooks", xp: 1210, isDemo: true },
   { id: "f8", name: "alex.basement", xp: 980, isDemo: true },
   { id: "f9", name: "sara.afterhours", xp: 720, isDemo: true },
+  { id: "f10", name: "cristi.dropzone", xp: 450, isDemo: true },
 ];
 
 export const SHOP: ShopItem[] = [

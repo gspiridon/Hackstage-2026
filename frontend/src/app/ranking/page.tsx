@@ -9,6 +9,8 @@ import { DemoWeek } from "@/components/DemoWeek";
 import { Reveal, reducedMotion } from "@/components/motion";
 import { burstFrom } from "@/components/burst";
 import { sfx } from "@/lib/sfx";
+import { fetchLeaderboard } from "@/lib/api";
+import type { Fan } from "@/lib/types";
 
 gsap.registerPlugin(Flip);
 
@@ -22,6 +24,19 @@ export default function Ranking() {
   const flipState = useRef<Flip.FlipState | null>(null);
   // Start from the XP you had on your last visit, then animate the climb to now.
   const [shownXp, setShownXp] = useState<number | null>(null);
+  // Fans from the database; the same fans bundled in the app while the server wakes up or is offline.
+  const [fans, setFans] = useState<{ list: Fan[]; live: boolean }>({ list: DEMO_FANS, live: false });
+
+  useEffect(() => {
+    let alive = true;
+    // The free server may be asleep: retry a few times before staying on the bundled fans.
+    const load = (left: number) =>
+      fetchLeaderboard()
+        .then((r) => { if (alive && r.fans.length) setFans({ list: r.fans.map((f) => ({ id: f.id, name: f.name, xp: f.xp })), live: true }); })
+        .catch(() => { if (alive && left > 0) setTimeout(() => load(left - 1), 5000); });
+    load(3);
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (!s.ready) return;
@@ -51,7 +66,7 @@ export default function Ranking() {
   }, [shownXp]);
 
   const myXp = shownXp ?? s.xp;
-  const rows = [...DEMO_FANS, { id: ME.id, name: s.account?.username ?? ME.name, xp: myXp }].sort((a, b) => b.xp - a.xp);
+  const rows = [...fans.list, { id: ME.id, name: s.account?.username ?? ME.name, xp: myXp }].sort((a, b) => b.xp - a.xp);
   const myRank = rows.findIndex((r) => r.id === ME.id) + 1;
   // Week 4 = the final: the ranking picks the fan of the month.
   const final = season.week === 4;
@@ -108,7 +123,9 @@ export default function Ranking() {
           );
         })}
       </ol>
-      <p className="label mt-4 text-dim">{s.t("demo_data")}</p>
+      <p className="label mt-4 text-dim">{fans.live
+        ? (ro ? "● Din baza de date (Supabase) · fani fictivi" : "● From the database (Supabase) · fictional fans")
+        : s.t("demo_data")}</p>
     </div>
   );
 }
