@@ -104,7 +104,7 @@ Pentru colaborări și sesiuni de studio, decizia finală rămâne la artiști �
 Fanul lipește linkul comentariului său de pe YouTube. Backend-ul:
 
 1. **citește comentariul de pe YouTube** prin YouTube Data API v3: autorul, clipul și textul;
-2. verifică că **autorul este contul fanului**, că **clipul este al artistului** și că **titlul clipului conține piesa aleasă** (piesa e validată și prin iTunes Search API);
+2. verifică dacă **autorul este contul fanului**, dacă **clipul este al artistului** și dacă **titlul clipului conține piesa aleasă** (piesa e validată și prin iTunes Search API);
 3. trimite textul la **Gemini**, care verifică dacă mesajul e real și **pozitiv**: nu spam, nu ofensator, nu fără legătură cu piesa;
 4. respinge **linkurile folosite a doua oară**.
 
@@ -159,7 +159,6 @@ Dacă fanul nu are niciun clip nou, misiunea e respinsă cu un mesaj clar, făr�
   - Dacă trec, clipul ajunge la echipă: **aprobarea finală o dă un om**, pentru că brandul plătește pentru conținut.
   - În **Admin → Campanii sponsorizate**, brandul vede un raport: clipuri aprobate, obiectiv, buget și **cost pe clip**.
 - **FAN/STAGE Pass** (19 lei/lună, plată simulată). Dă **+50% FanCoins** pe misiuni și **un joc bonus pe zi**. Bonusul e doar la FanCoins, nu la XP, așa că clasamentul rămâne corect pentru toți.
-- **Premiu la a doua victorie: „Trimite-ți piesa la label”.** Fanul care face și muzică trimite o piesă la echipa A&R Global Records și primește feedback scris. Platforma ajută și la descoperirea artiștilor noi dintre fani.
 
 ## Avantajele aplicației
 
@@ -171,7 +170,7 @@ Dacă fanul nu are niciun clip nou, misiunea e respinsă cu un mesaj clar, făr�
 - **Date utile pentru label.** Global Records vede ce artiști și ce piese prind la public, chiar înainte de lansare, și cine sunt fanii cei mai activi.
 - **Cost mic.** Promovare mai ieftină decât reclamele plătite. Verificarea AI costă fracțiuni de cent pe dovadă.
 - **Corect și sigur.** Un link se folosește o singură dată, spamul și mesajele negative nu primesc puncte, iar cazurile neclare ajung la un om. Cheile API stau doar pe server.
-- **Funcționează oriunde.** Aplicație web gândită pentru telefon, în română și engleză, fără instalare.
+- **Funcționează oriunde.** Aplicație web gândită și pentru telefon, în română și engleză, fără instalare.
 
 ## Ce urmează
 
