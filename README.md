@@ -29,6 +29,16 @@ Artiștii câștigă vizibilitate, iar fanii sunt răsplătiți.
 
 <p align="center"><img src="docs/12-pickup-3d.png" width="720" alt="Pick-up-ul 3D de pe prima pagină: ții apăsat și pornește un beat generat live"></p>
 
+<p align="center">
+  <img src="docs/13-carousel.png" width="720" alt="Caruselul 3D cu artiștii Global Records și fragmentul de 30 s din cea mai nouă piesă">
+</p>
+
+| Artistul misterios | Verdictul AI |
+|---|---|
+| <img src="docs/14-mystery-artist.png" width="360" alt="Indiciile zilei pentru artistul misterios, cu XP care scade cu fiecare zi"> | <img src="docs/16-stamp.png" width="360" alt="Ștampila RESPINS, cu motivul"> |
+| **Verificare TikTok, cu motivul respingerii** | **Misiune sponsorizată (brand fictiv)** |
+| <img src="docs/15-tiktok-verdict.png" width="360" alt="Misiunea sponsorizată verificată pe TikTok: respinsă, cu verificarea care nu a trecut"> | <img src="docs/17-sponsored-mission.png" width="360" alt="Misiunea Volta Energy (demo) cu hashtag-ul și eticheta de reclamă cerute"> |
+
 **Încearcă în 2 minute:** deschide [aplicația](https://frontend-one-weld-pb6owqa109.vercel.app), ține apăsat pe pick-up, trage de caruselul cu artiști, joacă jocul zilei, apoi apasă butoanele **S1–S4** ca să vezi cum trece un sezon întreg: indicii, dezvăluirea artistului și finala.
 
 ## Linkuri
