@@ -121,6 +121,17 @@ export function AutoVerify({ mission, onResult }: { mission: Mission; onResult: 
         <button type="button" onClick={simulatePost} disabled={!subscribe && !text.trim()} className="btn text-xs">
           {subscribe ? (ro ? "Abonează-te (simulat)" : "Subscribe (simulated)") : (ro ? "Publică (simulat)" : "Post (simulated)")}
         </button>
+        {/* The real subscription is the fan's own click on YouTube: we only open the channel search, we never act for them. */}
+        {subscribe && me.platform === "youtube" && artist && (
+          <p className="text-xs text-dim">
+            {ro ? "Vrei să te abonezi de-adevăratelea? " : "Want to subscribe for real? "}
+            <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(artist.name)}&sp=EgIQAg%3D%3D`}
+              target="_blank" rel="noopener noreferrer" className="text-magenta underline">
+              {ro ? `Caută canalul oficial ${artist.name} pe YouTube` : `Find the official ${artist.name} channel on YouTube`} ↗
+            </a>
+            {ro ? " (verificarea de aici rămâne simulată)." : " (the check here stays simulated)."}
+          </p>
+        )}
         {posted && (
           <p className="label text-magenta">
             ✓ {ro ? `${s.p(KIND_LABEL[posted.kind])} publicat pe ${label(posted.platform)} ca @${posted.author}` : `${s.p(KIND_LABEL[posted.kind])} posted on ${label(posted.platform)} as @${posted.author}`}
